@@ -623,7 +623,9 @@ function buildPage17(d){
  }
  hr(35,1055,759,ink,1.2);
  const how=compact20?'전체 '+d.items.length+'문항을 분석했습니다. 모든 문항의 결과는 화면에서 확인할 수 있습니다.':d.mock?(d.variant?'유사문제는 모의고사 성적과 구분합니다. 문항 번호는 이번 유사문제의 순서입니다.':'모의고사 등급은 같은 과정의 기출 예상 경계를 평균한 연습용 추정치입니다.'):info.unknown?'맞힌 번호만 표시한 문항은 내 답이 남지 않아 오답과 빈칸을 문항별로 구분할 수 없습니다.':chem?'복수 정답은 모두 표시합니다. 채점 제외 문항은 점수와 영역별 정답률에서 뺐습니다.':'정답률은 채점한 문항 기준입니다. 미채점 문항은 등급 계산에 넣지 않습니다.';
- T(35,1076,how,11.7,muted,false,615);E(759,1076,'1  /  1',12.7,accent,true);
+ const notice22=!d.variant&&document.getElementById('output17')?.dataset.notice22;
+ if(notice22)T(35,1075,notice22,13,accent,true,662);
+ T(35,notice22?1095:1076,how,11.7,muted,false,615);E(759,1076,'1  /  1',12.7,accent,true);
  return pen
 }
 
@@ -729,6 +731,7 @@ function report(){
  $('diagTerm').onchange=e=>jump6(e.target.value,'report');
  mountGrade8(d);
  install17(()=>physicsReport17(d));
+ mock18.mount22($('processHost21'),{key:d.t+level,mode:'exam'});
  process21.draw($('processHost21'),physicsReport17(d),n=>{
   if($('onlyMiss6').getAttribute('aria-pressed')==='true')$('onlyMiss6').click();
   const item=root.querySelectorAll('.list6 .row6')[n-1];
@@ -1061,7 +1064,7 @@ const process21=(()=>{
   T(746,x+75,'정답 / 채점 문항',11.7,muted,false,135,'right')
  }
  const style=document.createElement('style');style.textContent="\n.process21{--key21:#2159ae;--soft21:#f1f6fe;--ink21:#152e49;--muted21:#486078;--warn21:#a53e14;--edge21:#dfe7ee;box-sizing:border-box;min-width:0;color:var(--ink21);background:white;border:1px solid var(--edge21);padding:20px 22px;border-radius:16px;margin:14px 0;word-break:keep-all;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;letter-spacing:-.025em}\n#diag16 .process21{--key21:#9c305e;--soft21:#fff4f8;margin:0}\n.process21 *{box-sizing:border-box}\n.process21 .p21head,.process21 .p21lead,.process21 .p21tools{display:flex;align-items:center;justify-content:space-between;gap:9px}\n.process21 .p21head h3{font-size:19px;color:var(--ink21);margin:0}\n.process21 .p21head>span{color:var(--muted21);font-size:13px;white-space:nowrap}\n.process21 .p21lead{border-radius:10px;background:var(--soft21);margin:14px 0 4px;padding:14px}\n.process21 .p21lead b{color:var(--key21);font-size:17px}\n:is(#diag16,.analysis6) .process21 p{line-height:1.55;color:var(--muted21);font-size:14px;margin:4px 0 0}\n:is(#diag16,.analysis6) .process21 .p21coach{margin:10px 0;color:var(--ink21)}\n:is(#diag16,.analysis6) .process21 .p21note,.process21 .p21matrix p{font-size:13px;margin:10px 0}\n:is(#diag16,.analysis6) .process21 button{box-shadow:none;background:white;color:var(--key21);border:1px solid var(--edge21);min-height:42px;height:auto;min-width:0;white-space:nowrap;letter-spacing:inherit;padding:6px 12px;line-height:1.45;font:inherit;font-size:14px;font-weight:700;border-radius:8px}\n:is(#diag16,.analysis6) .process21 .p21lead button{background:var(--key21);color:white;border:none}\n.process21 details.p21group,.process21 details.p21matrix{margin:0;border:0;border-radius:0;background:none;border-top:1px solid var(--edge21);padding:0}\n.process21 .p21line{display:grid;grid-template-columns:82px minmax(20px,1fr) 62px 49px 75px 12px;align-items:center;text-align:right;gap:12px;font-size:14px;font-weight:500;min-height:52px;list-style:none;color:var(--ink21);padding:6px 1px;margin:0}\n.process21 summary{cursor:pointer}\n.process21 summary::-webkit-details-marker{display:none}\n.process21 .p21line::after{content:'';display:block;width:7px;height:7px;transform:rotate(45deg);border-right:2px solid var(--muted21);border-bottom:2px solid var(--muted21);margin-top:-4px}\n.process21 [open]>.p21line::after{transform:rotate(225deg);margin-top:4px}\n.process21 .dim21::after{visibility:hidden}\n.process21 .p21name{font-weight:700;text-align:left}\n.process21 .p21bar{background:#e8eef3;height:9px;overflow:hidden;border-radius:8px}\n.process21 .p21bar i{background:var(--key21);display:block;border-radius:8px;height:100%}\n.process21 .p21line b{color:var(--key21);font-size:15px}\n.process21 .p21tag{color:var(--muted21);font-size:13px;font-weight:600;text-align:center}\n.process21 .target21 .p21tag{color:var(--warn21);background:#fff1e6;padding:3px 0;border-radius:6px}\n.process21 .target21 .p21bar i{background:#ce6129}\n.process21 .p21body{padding:10px 12px 6px;background:#f6f9fc;border-radius:9px;margin-bottom:12px}\n.process21 .p21tools{font-size:14px;flex-wrap:wrap}\n.process21 .p21tools button{flex-shrink:0}\n:is(#diag16,.analysis6) .process21 .p21q{display:grid;grid-template-columns:36px 1fr auto;text-align:left;white-space:normal;color:var(--ink21);width:100%;background:white;align-items:center;gap:8px;margin:6px 0;padding:11px}\n.process21 .p21q small{display:block;font-size:13px;font-weight:400;margin-top:3px;color:var(--muted21);word-break:normal}\n.process21 .p21state{font-size:13px;color:var(--muted21)}\n.process21 .p21state.wrong{color:var(--warn21)}\n.process21 .p21state.right{color:#006750}\n.process21 .p21matrix summary{font-weight:700;font-size:15px;display:list-item;padding:13px 0 0;color:var(--key21);list-style:disclosure-closed inside}\n.process21 .p21matrix[open] summary{list-style-type:disclosure-open}\n:is(#diag16,.analysis6) .process21 .p21matrix table{table-layout:fixed;width:100%;min-width:0;margin:10px 0;border-collapse:collapse}\n:is(#diag16,.analysis6) .process21 .p21matrix :is(td,th){color:var(--ink21);text-align:center;vertical-align:middle;border:0;border-bottom:1px solid var(--edge21);font-size:14px;background:white;white-space:normal;padding:7px 2px;line-height:1.4;word-break:keep-all}\n:is(#diag16,.analysis6) .process21 .p21matrix th:first-child{width:35%;text-align:left;padding-left:6px}\n:is(#diag16,.analysis6) .process21 .p21matrix :is(thead,tfoot) :is(td,th){font-weight:bold;background:var(--soft21);color:var(--key21)}\n.process21 :is(button,summary):focus-visible{outline:3px solid var(--key21);outline-offset:2px}\n@media(hover:hover){.process21 summary.p21line:hover{background:var(--soft21)}.process21 .p21q:hover{outline:1px solid var(--key21)}}\n@media(max-width:750px){\n.process21{padding:14px 12px;border-radius:13px}\n.process21 .p21lead{flex-wrap:wrap;padding:12px}\n.process21 .p21head h3,#diag16 .process21 .p21head h3{font-size:17px}\n.process21 .p21head>span{font-size:12px}\n.process21 summary.p21line,.process21 .dim21{grid-template-columns:1fr 45px 41px 59px 10px;grid-template-rows:auto 6px;gap:7px 5px;font-size:13px;min-height:60px;padding:10px 0}\n.process21 .p21line b{font-size:14px}\n.process21 .p21line::after{grid-column:5;grid-row:1}\n.process21 .p21bar{grid-column:1/-1;grid-row:2;height:6px}\n.process21 .p21tag{font-size:12px}\n.process21 .p21body{padding:8px}\n:is(#diag16,.analysis6) .process21 .p21q{padding:8px;gap:5px;grid-template-columns:32px 1fr auto;font-size:13px}\n:is(#diag16,.analysis6) .process21 .p21matrix :is(td,th){font-size:12px}\n}\n\n\n.process21 .p21filter{display:flex;align-items:center;min-height:44px;gap:8px;font-weight:600;font-size:14px;margin:6px 0 0;cursor:pointer}\n.process21 .p21filter input{accent-color:var(--key21);width:19px;height:19px;min-height:0;padding:0;margin:0}\n.process21 .p21ratio,.process21.ratios21 .p21volume{display:none}\n.process21.ratios21 .p21ratio{display:inline;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.05em}\n@media(max-width:420px){.process21 .p21matrix .p21ratio{font-size:11px}}\n";document.head.appendChild(style);
- return {analyse,draw,print}
+ return {analyse,draw,print,bank,names}
 })();
 
 const study20=(()=>{
@@ -1183,9 +1186,218 @@ const mock18=(()=>{
  };
  let id,round=1,kind='paper',host,frame,all,rows,state,source,meta,filter='all';
  const mode=()=>kind!=='paper';
+// Combine the latest graded attempt per original form. No extra student history.
+ const pool22={"262a1":["역학",1,"역학",1,"a","262a1"],"262a2":["역학",0,"소금쟁이와 표면장력",1,"a","262a2"],"262a3":["역학",1,"역학",1,"a","262a3"],"262a4":["역학",0,"마찰과 미끄럼",2,"a","262a4"],"262a5":["역학",0,"관성과 질량",2,"a","262a5"],"262a6":["역학",1,"역학",3,"a","262a6"],"262a7":["역학",1,"정면 충돌의 운동량",3,"a","262a7"],"262a8":["역학",1,"역학",3,"a","262a8"],"262a9":["역학",1,"단진자의 주기",3,"a","262a9"],"262a10":["역학",1,"자유 낙하 속력",2,"a","262a10"],"262a11":["전자기",0,"전자기 유도",1,"a","262a11"],"262a12":["전자기",0,"마찰 대전과 전하",2,"a","262a12"],"262a13":["전자기",0,"집에서 전기 기구를 병렬로 연결하는 까닭",2,"a","262a13"],"262a14":["전자기",1,"평행판 축전기의 용량",3,"a","262a14"],"262a15":["파동·빛",0,"전자기파의 진동수 순서",1,"a","262a15"],"262a16":["파동·빛",0,"비눗막의 간섭색",1,"a","262a16"],"262a17":["파동·빛",0,"매질에 따른 굴절",2,"a","262a17"],"262a18":["열물리",0,"차가운 컵의 물방울",1,"a","262a18"],"262a19":["열물리",0,"금속 숟가락의 열전도",1,"a","262a19"],"262a20":["열물리",1,"열물리",3,"a","262a20"],"262a21":["현대물리",0,"플라스마 상태",1,"a","262a21"],"262a22":["역학",3,"역학",3,"a","262a22"],"262a23":["현대물리",1,"현대물리",1,"a","262a23"],"262a24":["현대물리",1,"현대물리",3,"a","262a24"],"262a25":["현대물리",3,"현대물리",2,"a","262a25"],"261a1":["현대물리",0,"빛의 속력과 관성계",2,"a","261a1"],"261a2":["전자기",1,"전자기",1,"a","261a2"],"261a3":["전자기",1,"전자기",2,"a","261a3"],"261a4":["열물리",1,"열물리",2,"a","261a4"],"261a5":["전자기",0,"전자기",2,"a","261a5"],"261a6":["역학",1,"역학",3,"a","261a6"],"261a7":["파동·빛",1,"파동·빛",1,"a","261a7"],"261a8":["현대물리",0,"방사선의 종류",2,"a","261a8"],"261a9":["역학",1,"케플러의 면적 법칙",3,"a","261a9"],"261a10":["역학",1,"역학",3,"a","261a10"],"261a11":["측정·기타",0,"국제 단위계의 기본 단위",1,"a","261a11"],"261a12":["역학",1,"왕복 운동의 평균 속력",3,"a","261a12"],"261a13":["역학",1,"등속 운동과 힘의 평형",2,"a","261a13"],"261a14":["역학",1,"역학",1,"a","261a14"],"261a15":["전자기",3,"전구를 직렬로 연결할 때의 밝기",2,"a","261a15"],"261a16":["열물리",0,"전도·대류·복사",1,"a","261a16"],"261a17":["열물리",1,"열물리",2,"a","261a17"],"261a18":["역학",0,"버스 안에서의 관성",3,"a","261a18"],"261a19":["열물리",0,"열물리",3,"a","261a19"],"261a20":["열물리",0,"압력과 끓는점",3,"a","261a20"],"261a21":["전자기",0,"발광 다이오드",2,"a","261a21"],"261a22":["현대물리",0,"원자핵과 전자",3,"a","261a22"],"261a23":["역학",1,"밀어낸 물의 무게와 부력",2,"a","261a23"],"261a24":["파동·빛",0,"무지개와 빛의 경로",2,"a","261a24"],"261a25":["역학",1,"역학",2,"a","261a25"],"252a1":["열물리",0,"열팽창과 수축의 생활 사례",2,"a","252a1"],"252a2":["열물리",0,"확산과 증발 구분",2,"a","252a2"],"252a3":["열물리",0,"증발 냉각",2,"a","252a3"],"252a4":["역학",0,"힘의 삼요소",1,"a","252a4"],"252a5":["역학",1,"압력과 접촉 면적",2,"a","252a5"],"252a6":["열물리",0,"물의 결빙과 기화",3,"a","252a6"],"252a7":["열물리",0,"온실기체와 지구 온난화",3,"a","252a7"],"252a8":["전자기",0,"전자석과 나침반",2,"a","252a8"],"252a9":["열물리",0,"복사에 의한 열전달",2,"a","252a9"],"252a10":["측정·기타",0,"광합성의 에너지 전환",2,"a","252a10"],"252a11":["전자기",3,"전자기",3,"a","252a11"],"252a12":["파동·빛",0,"집광 거울과 넓은 시야",2,"a","252a12"],"252a13":["파동·빛",0,"볼록 렌즈가 먼 물체의 상을 만드는 원리",2,"a","252a13"],"252a14":["전자기",1,"쿨롱 힘과 작용 반작용",3,"a","252a14"],"252a15":["열물리",1,"비열과 온도 변화",2,"a","252a15"],"252a16":["파동·빛",0,"하위헌스 원리",1,"a","252a16"],"252a17":["전자기",3,"전하와 전력",3,"a","252a17"],"252a18":["파동·빛",0,"서로 가까워질 때의 도플러 효과",3,"a","252a18"],"252a19":["전자기",0,"전자기",2,"a","252a19"],"252a20":["역학",1,"상대 속력의 범위",3,"a","252a20"],"252a21":["파동·빛",0,"파동·빛",3,"a","252a21"],"252a22":["현대물리",0,"현대물리",3,"a","252a22"],"252a23":["현대물리",0,"전자의 발견",1,"a","252a23"],"252a24":["역학",1,"만유인력 법칙",2,"a","252a24"],"252a25":["전자기",0,"다이오드의 정류",1,"a","252a25"],"251a1":["열물리",0,"에너지 절약과 단열",2,"a","251a1"],"251a2":["열물리",0,"유리컵의 불균일 팽창",2,"a","251a2"],"251a3":["역학",1,"역학",3,"a","251a3"],"251a4":["전자기",1,"전자기",3,"a","251a4"],"251a5":["열물리",2,"같은 열량과 비열",3,"a","251a5"],"251a6":["파동·빛",0,"볼록 거울과 오목 거울의 상",3,"a","251a6"],"251a7":["열물리",0,"이슬의 응결",1,"a","251a7"],"251a8":["현대물리",0,"현대물리",3,"a","251a8"],"251a9":["현대물리",0,"비트와 큐비트",2,"a","251a9"],"251a10":["현대물리",1,"현대물리",2,"a","251a10"],"251a11":["파동·빛",0,"파동·빛",2,"a","251a11"],"251a12":["파동·빛",0,"빛과 염료의 삼원색",3,"a","251a12"],"251a13":["역학",1,"속력 단위 통일",3,"a","251a13"],"251a14":["열물리",0,"열전달과 에너지 보존",3,"a","251a14"],"251a15":["전자기",0,"회로의 부도체",2,"a","251a15"],"251a16":["역학",0,"줄에 작용하는 장력",1,"a","251a16"],"251a17":["전자기",0,"교류의 방향과 주파수",2,"a","251a17"],"251a18":["파동·빛",0,"매질이 바뀔 때 빛",3,"a","262a17"],"251a19":["현대물리",0,"전자와 전하량 양자화",3,"a","251a19"],"251a20":["역학",2,"떠 있는 물체의 밀도",2,"a","251a20"],"251a21":["역학",2,"공의 같은 시간 간격 사진",3,"a","251a21"],"251a22":["파동·빛",0,"빛을 모으는 거울과 렌즈",2,"a","251a22"],"251a23":["역학",2,"거리 시간 직선의 속력",2,"a","251a23"],"251a24":["파동·빛",0,"신기루와 굴절",2,"a","251a24"],"251a25":["전자기",1,"전하 사이 힘의 상호작용",3,"a","251a25"],"242a1":["열물리",1,"절대온도와 섭씨 환산",2,"a","242a1"],"242a2":["현대물리",0,"양성자의 전하와 수소 원자",2,"a","242a2"],"242a3":["측정·기타",0,"태양과 지구의 비교",2,"a","242a3"],"242a4":["파동·빛",0,"물방울과 무지개",2,"a","242a4"],"242a5":["전자기",0,"건전지의 에너지 변환",2,"a","242a5"],"242a6":["측정·기타",2,"화면 화소 밀도",2,"a","242a6"],"242a7":["파동·빛",1,"파동·빛",2,"a","242a7"],"242a8":["전자기",0,"회로를 닫는 도체",2,"a","251a15"],"242a9":["역학",2,"거리 시간 그래프 비교",3,"a","242a9"],"242a10":["전자기",0,"전자석의 극 바꾸기",2,"a","242a10"],"242a11":["전자기",1,"전자기",3,"a","242a11"],"242a12":["역학",1,"역학",3,"a","242a12"],"242a13":["전자기",0,"태양전지의 에너지 전환",2,"a","242a13"],"242a14":["역학",1,"역학",3,"a","242a14"],"242a15":["열물리",0,"냉장고 입구의 대류",2,"a","242a15"],"242a16":["전자기",0,"전자기",3,"a","242a16"],"242a17":["역학",3,"굽힌 빨대의 질량중심",4,"a","242a17"],"242a18":["전자기",0,"전지의 전해질",2,"a","242a18"],"242a19":["역학",1,"같은 방향의 상대 속력",3,"a","242a19"],"242a20":["파동·빛",1,"물에서 공기로 나오는 빛",3,"a","242a20"],"242a21":["열물리",0,"온실가스와 지구 복사",3,"a","252a7"],"242a22":["전자기",0,"철심이 든 전자석",3,"a","242a22"],"242a23":["현대물리",0,"원자와 원자핵의 구성",2,"a","242a23"],"242a24":["측정·기타",1,"측정·기타",1,"a","242a24"],"242a25":["역학",1,"역학",3,"a","242a25"],"241a1":["역학",0,"영구 변형과 항복점",1,"a","241a1"],"241a2":["파동·빛",0,"레이저의 방향성과 파장",2,"a","241a2"],"241a3":["전자기",2,"자기 구역과 자화",3,"a","241a3"],"241a4":["전자기",0,"도체와 반도체 구분",1,"a","241a4"],"241a5":["측정·기타",0,"달의 칭동",1,"a","241a5"],"241a6":["역학",2,"위치 시간 그래프의 기울기",3,"a","241a6"],"241a7":["역학",1,"역학",3,"a","241a7"],"241a8":["열물리",0,"냄비 바닥의 열전도",2,"a","241a8"],"241a9":["파동·빛",1,"그림자 크기와 거리",3,"a","241a9"],"241a10":["전자기",0,"전자기",3,"a","241a10"],"241a11":["파동·빛",0,"굴절과 반사 구별",2,"a","241a11"],"241a12":["파동·빛",1,"거울의 반사 법칙",3,"a","241a12"],"241a13":["파동·빛",0,"소리의 전달과 음색",2,"a","241a13"],"241a14":["역학",3,"진자의 속력과 알짜힘",4,"a","241a14"],"241a15":["역학",3,"밀폐 물병의 압력 평형",4,"a","241a15"],"241a16":["열물리",0,"열물리",4,"a","241a16"],"241a17":["역학",1,"도미노의 위치 에너지",1,"a","241a17"],"241a18":["역학",1,"거리와 속력으로 걸린 시간 구하기",3,"a","241a18"],"241a19":["열물리",0,"열복사와 대류",3,"a","241a19"],"241a20":["열물리",0,"북극곰과 열전달",3,"a","241a20"],"241a21":["전자기",0,"전자기",4,"a","241a21"],"241a22":["전자기",0,"전자기",2,"a","241a22"],"241a23":["전자기",0,"철을 끌어당기는 자석",1,"a","241a23"],"241a24":["전자기",0,"전자기",4,"a","241a24"],"241a25":["전자기",0,"전자기",4,"a","241a25"],"a1.1":["전자기",1,"전자기",1,"a","a1.1"],"a1.2":["파동·빛",0,"소리의 높이와 크기",1,"a","a1.2"],"a1.3":["열물리",0,"열전달 방식",1,"a","a1.3"],"a1.4":["파동·빛",1,"평면거울의 상 위치",1,"a","a1.4"],"a1.5":["현대물리",0,"이온과 전자 수",2,"a","a1.5"],"a1.6":["역학",1,"지렛대의 평형",2,"a","a1.6"],"a1.7":["전자기",1,"옴 법칙과 저항",2,"a","a1.7"],"a1.8":["열물리",1,"열팽창과 길이",2,"a","a1.8"],"a1.9":["현대물리",0,"원자핵의 질량수 보존",2,"a","a1.9"],"a1.10":["측정·기타",1,"질량 부피와 밀도",2,"a","a1.10"],"a1.11":["열물리",1,"기체의 등온 압력과 부피",2,"a","a1.11"],"a1.12":["역학",3,"역학",2,"a","a1.12"],"a1.13":["역학",1,"용수철의 평형",2,"a","a1.13"],"a1.14":["역학",1,"역학",2,"a","a1.14"],"a1.15":["역학",1,"역학",3,"a","a1.15"],"a1.16":["현대물리",1,"광자의 에너지 비",3,"a","a1.16"],"a1.17":["열물리",2,"가열 표의 잠열 추정",3,"a","a1.17"],"a1.18":["전자기",3,"전자기",3,"a","a1.18"],"a1.19":["전자기",1,"전자기",3,"a","a1.19"],"a1.20":["파동·빛",2,"파동 마루 간격과 주기",3,"a","a1.20"],"a1.21":["역학",2,"충격량과 힘 시간 그래프",3,"a","a1.21"],"a1.22":["파동·빛",1,"파동·빛",3,"a","a1.22"],"a1.23":["전자기",1,"전자기",3,"a","a1.23"],"a1.24":["역학",2,"속력 시간 그래프의 넓이",3,"a","a1.24"],"a1.25":["전자기",3,"직병렬 회로의 전류",4,"a","a1.25"],"a2.1":["역학",1,"등속 운동의 거리",1,"a","a2.1"],"a2.2":["파동·빛",1,"평면거울의 상 위치",1,"a","a2.2"],"a2.3":["열물리",1,"섭씨와 켈빈 환산",1,"a","a2.3"],"a2.4":["열물리",0,"열전달 방식",1,"a","a1.3"],"a2.5":["전자기",0,"도체와 부도체의 전하 이동",1,"a","a2.5"],"a2.6":["전자기",1,"전류와 전하량",2,"a","a2.6"],"a2.7":["열물리",1,"기체의 등온 압력과 부피",2,"a","a2.7"],"a2.8":["파동·빛",1,"파동의 속력과 파장",2,"a","a2.8"],"a2.9":["역학",1,"정지 마찰력의 최댓값",2,"a","a2.9"],"a2.10":["열물리",1,"비열과 온도 변화",2,"a","a2.10"],"a2.11":["역학",1,"액체 속 부력",2,"a","a2.11"],"a2.12":["역학",1,"일정 가속도의 속도",2,"a","a2.12"],"a2.13":["전자기",3,"전력과 사용 에너지",2,"a","a2.13"],"a2.14":["역학",3,"역학",2,"a","a2.14"],"a2.15":["전자기",1,"옴 법칙과 저항",2,"a","a2.15"],"a2.16":["열물리",1,"기체의 등압 온도 변화",3,"a","a2.16"],"a2.17":["현대물리",3,"현대물리",3,"a","a2.17"],"a2.18":["현대물리",1,"현대물리",3,"a","a2.18"],"a2.19":["역학",1,"원운동의 구심력",3,"a","a2.19"],"a2.20":["역학",2,"역학",3,"a","a2.20"],"a2.21":["전자기",1,"전기력과 거리",3,"a","a2.21"],"a2.22":["현대물리",1,"현대물리",3,"a","a2.22"],"a2.23":["역학",2,"속력 시간 그래프의 넓이",3,"a","a2.23"],"a2.24":["파동·빛",1,"간섭과 경로차",3,"a","a2.24"],"a2.25":["파동·빛",1,"파동·빛",4,"a","a2.25"],"a3.1":["파동·빛",0,"소리의 높이와 크기",1,"a","a3.1"],"a3.2":["열물리",1,"섭씨와 켈빈 환산",1,"a","a3.2"],"a3.3":["파동·빛",1,"평면거울의 상 위치",1,"a","a3.3"],"a3.4":["열물리",0,"열전달 방식",1,"a","a3.4"],"a3.5":["역학",1,"알짜힘과 가속도",2,"a","a3.5"],"a3.6":["측정·기타",1,"측정값의 평균",2,"a","a3.6"],"a3.7":["파동·빛",1,"파동의 속력과 파장",2,"a","a3.7"],"a3.8":["현대물리",0,"원자핵의 질량수 보존",2,"a","a3.8"],"a3.9":["역학",2,"그림의 지렛대와 돌림힘",2,"a","a3.9"],"a3.10":["전자기",1,"전자기",2,"a","a3.10"],"a3.11":["파동·빛",2,"그림의 거울 반사각",2,"a","a3.11"],"a3.12":["역학",3,"역학",2,"a","a3.12"],"a3.13":["현대물리",1,"방사성 물질의 반감기",2,"a","a3.13"],"a3.14":["열물리",1,"상변화의 잠열",2,"a","a3.14"],"a3.15":["열물리",1,"기체의 등압 온도 변화",3,"a","a2.16"],"a3.16":["전자기",1,"전기력과 거리",3,"a","a3.16"],"a3.17":["전자기",1,"전자기",3,"a","a3.17"],"a3.18":["전자기",1,"전자기",3,"a","a3.18"],"a3.19":["역학",3,"역학",3,"a","a3.19"],"a3.20":["역학",1,"역학",3,"a","a3.20"],"a3.21":["전자기",2,"그림의 직렬 회로 전류",3,"a","a3.21"],"a3.22":["전자기",1,"이상 변압기의 권수비",3,"a","a3.22"],"a3.23":["역학",1,"원운동의 구심력",3,"a","a3.23"],"a3.24":["역학",1,"역학",3,"a","a3.24"],"a3.25":["열물리",3,"가열과 융해의 열량",4,"a","a3.25"],"a4.1":["열물리",1,"섭씨와 켈빈 환산",1,"a","a4.1"],"a4.2":["파동·빛",1,"평면거울의 상 위치",1,"a","a4.2"],"a4.3":["역학",1,"등속 운동의 거리",1,"a","a4.3"],"a4.4":["전자기",0,"도체와 부도체의 전하 이동",1,"a","a4.4"],"a4.5":["파동·빛",0,"파동·빛",1,"a","a4.5"],"a4.6":["역학",1,"진동수와 왕복 횟수",2,"a","a4.6"],"a4.7":["역학",2,"그림의 지렛대와 돌림힘",2,"a","a4.7"],"a4.8":["현대물리",1,"방사성 물질의 반감기",2,"a","a4.8"],"a4.9":["측정·기타",1,"측정값의 평균",2,"a","a4.9"],"a4.10":["역학",1,"일과 운동 에너지",2,"a","a4.10"],"a4.11":["전자기",1,"전류와 전하량",2,"a","a4.11"],"a4.12":["파동·빛",1,"메아리와 거리",2,"a","a4.12"],"a4.13":["역학",1,"중력과 낙하 거리",2,"a","a4.13"],"a4.14":["현대물리",0,"원자핵의 질량수 보존",2,"a","a4.14"],"a4.15":["전자기",1,"직렬 저항의 합성",2,"a","a4.15"],"a4.16":["역학",1,"역학",3,"a","a4.16"],"a4.17":["파동·빛",2,"파동 마루 간격과 주기",3,"a","a4.17"],"a4.18":["열물리",1,"열물리",3,"a","a4.18"],"a4.19":["전자기",3,"전자기",3,"a","a4.19"],"a4.20":["현대물리",1,"현대물리",3,"a","a4.20"],"a4.21":["전자기",1,"축전기의 전하량",3,"a","a4.21"],"a4.22":["역학",2,"충격량과 힘 시간 그래프",3,"a","a4.22"],"a4.23":["열물리",2,"가열 표의 잠열 추정",3,"a","a4.23"],"a4.24":["전자기",1,"전자기",3,"a","a4.24"],"a4.25":["열물리",3,"가열과 융해의 열량",4,"a","a4.25"],"sup0":["파동·빛",3,"렌즈의 종류와 빛깔별 초점",3,"a","sup0"],"sup1":["파동·빛",3,"볼록 렌즈의 실상과 배율",4,"a","sup1"],"sup2":["파동·빛",3,"물의 깊이와 파동의 진행",3,"a","sup2"],"sup3":["현대물리",2,"입자 수로 본 이온화와 재결합",3,"a","sup3"],"sup4":["현대물리",2,"우주 구성 성분의 비율 비교",2,"a","sup4"],"sup5":["현대물리",2,"금속별 광전 효과의 문턱 진동수",3,"a","sup5"]}, extra22={"sup0":{"code":"a","area":"파동·빛","action":"복합 추론","type":"렌즈의 종류와 빛깔별 초점","difficulty":3,"q":"공기 중에 놓인 얇은 유리 렌즈의 광축에 나란히 빨간빛을 비추니 렌즈 뒤 스크린에 작은 점이 생겼다. 렌즈를 그대로 두고 빨간빛을 파란빛으로 바꾸었다. 이 렌즈의 종류와 파란빛을 한 점에 모으기 위해 스크린을 옮길 방향을 바르게 짝지은 것은? 단, 이 유리는 빨간빛보다 파란빛의 굴절률이 크다.","options":["오목 렌즈, 렌즈 쪽으로","볼록 렌즈, 렌즈에서 멀어지는 쪽으로","볼록 렌즈, 렌즈 쪽으로","오목 렌즈, 렌즈에서 멀어지는 쪽으로"],"answer":3,"steps":["평행하게 들어온 빛이 렌즈를 지난 뒤 실제로 모여 스크린에 점을 만든다. 따라서 이 렌즈는 볼록 렌즈다.","같은 모양의 렌즈에서 굴절률이 더 큰 파란빛은 빨간빛보다 광축 쪽으로 더 많이 꺾인다.","파란빛의 초점이 렌즈에 더 가까우므로 스크린을 렌즈 쪽으로 옮긴다."]},"sup1":{"code":"a","area":"파동·빛","action":"복합 추론","type":"볼록 렌즈의 실상과 배율","difficulty":4,"q":"초점 거리가 §10\\,\\mathrm{cm}§인 얇은 볼록 렌즈 앞 §15\\,\\mathrm{cm}§에 높이 §3\\,\\mathrm{cm}§인 화살표를 세웠다. 화살표의 밑동은 광축 위에 있고 끝은 위를 향한다. 렌즈 뒤 스크린에 선명하게 맺힌 화살표의 방향과 높이는?","options":["위쪽, §1.5\\,\\mathrm{cm}§","아래쪽, §1.5\\,\\mathrm{cm}§","위쪽, §6\\,\\mathrm{cm}§","아래쪽, §6\\,\\mathrm{cm}§"],"answer":4,"steps":["물체가 초점 바깥에 있어 렌즈 반대쪽에 거꾸로 선 실상이 맺힌다. 화살표의 끝은 아래를 향한다.","상을 맺는 거리를 §v§라 두면 §\\dfrac{1}{v}=\\dfrac{1}{10\\,\\mathrm{cm}}-\\dfrac{1}{15\\,\\mathrm{cm}}=\\dfrac{1}{30\\,\\mathrm{cm}}§이다.","상과 물체의 높이 비는 §\\dfrac{30}{15}=2§이므로 상의 높이는 §3\\times2=6\\,\\mathrm{cm}§이다."]},"sup2":{"code":"a","area":"파동·빛","action":"복합 추론","type":"물의 깊이와 파동의 진행","difficulty":3,"q":"깊은 쪽에서 얕은 쪽으로 물결이 진행한다. 깊은 쪽에서 이웃한 두 마루의 간격은 §12\\,\\mathrm{cm}§이고 진동수는 §5\\,\\mathrm{Hz}§이다. 얕은 쪽에서 물결의 속력은 깊은 쪽의 §\\dfrac{2}{3}§이다. 얕은 쪽에서 §3\\,\\mathrm{s}§ 동안 한 마루가 진행한 거리와 한 지점의 물이 진동한 횟수는?","options":["§80\\,\\mathrm{cm}§, 10회","§120\\,\\mathrm{cm}§, 15회","§120\\,\\mathrm{cm}§, 10회","§180\\,\\mathrm{cm}§, 15회"],"answer":2,"steps":["깊은 쪽의 속력은 파장과 진동수의 곱이므로 §12\\times5=60\\,\\mathrm{cm\\,s^{-1}}§이다.","얕은 쪽에서는 §60\\times\\dfrac{2}{3}=40\\,\\mathrm{cm\\,s^{-1}}§이므로 한 마루는 §3\\,\\mathrm{s}§ 동안 §120\\,\\mathrm{cm}§를 진행한다.","깊이가 달라져도 진동수는 변하지 않는다. 한 지점은 §5\\times3=15§회 진동한다."]},"sup3":{"code":"a","area":"현대물리","action":"자료 해석","type":"입자 수로 본 이온화와 재결합","difficulty":3,"q":"밀폐된 방전관을 나타낸 모형에 중성 원자, 전자를 하나 잃은 양이온, 자유 전자만 있다. 표는 같은 시간 간격으로 기록한 입자 수다. 이온화된 횟수보다 양이온과 전자가 재결합한 횟수가 더 많은 구간과 그 차이는?","options":["나에서 다까지, 35회","가에서 나까지, 35회","나에서 다까지, 55회","다에서 라까지, 15회"],"answer":1,"steps":["이온화가 한 번 일어나면 양이온이 하나 늘고, 재결합이 한 번 일어나면 양이온이 하나 줄어든다.","양이온은 가에서 나까지 35개 늘고, 나에서 다까지 35개 줄고, 다에서 라까지 15개 늘었다.","양이온이 감소한 나에서 다까지 재결합이 이온화보다 35회 더 많이 일어났다."],"table":[["시점","중성 원자 수","양이온 수"],["가","80","20"],["나","45","55"],["다","80","20"],["라","65","35"]]},"sup4":{"code":"a","area":"현대물리","action":"자료 해석","type":"우주 구성 성분의 비율 비교","difficulty":2,"q":"표는 두 우주 모형이 가정한 에너지 구성 비율이다. 각 모형에서 세 성분의 비율을 합하면 100%이다. 암흑 물질의 비율을 보통 물질의 비율로 나눈 값은 모형 가와 나에서 각각 얼마인가?","options":["가 5, 나 3","가 6, 나 4","가 5, 나 4","가 14, 나 5"],"answer":3,"steps":["암흑 물질의 비율은 전체에서 보통 물질과 암흑에너지의 비율을 뺀 값이다.","모형 가에서는 암흑 물질이 §100-5-70=25§%이므로 비는 §\\dfrac{25}{5}=5§이다.","모형 나에서는 암흑 물질이 §100-10-50=40§%이므로 비는 §\\dfrac{40}{10}=4§이다."],"table":[["모형","보통 물질(%)","암흑에너지(%)"],["가","5","70"],["나","10","50"]]},"sup5":{"code":"a","area":"현대물리","action":"자료 해석","type":"금속별 광전 효과의 문턱 진동수","difficulty":3,"q":"표는 세 금속에 단색광을 비추었을 때 광전자가 방출되었는지 나타낸 것이다. ○는 방출, ×는 미방출을 뜻한다. 각 금속은 빛의 진동수가 문턱 진동수 이상일 때만 광전자를 방출한다. 문턱 진동수가 낮은 금속부터 순서대로 나열한 것은?","options":["가, 나, 다","나, 다, 가","다, 가, 나","나, 가, 다"],"answer":4,"steps":["진동수가 §4\\times10^{14}\\,\\mathrm{Hz}§일 때 나에서만 광전자가 나왔다. 따라서 나의 문턱 진동수가 가장 낮다.","진동수를 §6\\times10^{14}\\,\\mathrm{Hz}§로 올리면 가에서도 방출되지만 다에서는 아직 방출되지 않는다.","다에서는 §8\\times10^{14}\\,\\mathrm{Hz}§일 때 방출되므로 문턱 진동수는 나, 가, 다 순으로 높아진다."],"table":[["진동수(§10^{14}\\,\\mathrm{Hz}§)","가","나","다"],["4","×","○","×"],["6","○","○","×"],["8","○","○","○"]]}}, codes22={"a":["0001011101111321210220323","1110011111113211101213213","0110111023211111032221133","1110112111111013231012233"]};
+ const skill22=process21.names, cell22=(a,j)=>a+' · '+skill22[j];
+ const focus22=()=>kind==='focus';
+ let focusKey22='';
+ const drafts22=()=>db.cumulative22??={};
+ const style22=document.createElement('style');style22.textContent="\n.recap22{--rec:#1853ad;--cream:#f1f6ff;--dark:#132d49;color:var(--dark);font-size:15px;line-height:1.5;word-break:keep-all;margin:16px 0;padding:17px 20px;background:var(--cream);border-radius:10px;text-align:left;min-width:0}\n.recap22.rose22{--rec:#982652;--cream:#fff3f7}\n#diag16 .recap22{margin:0}\n.recap22 *{box-sizing:border-box}\n:is(#diag16,#mock18,.analysis6) .recap22 .r22head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;color:#496074;font-size:13px}\n:is(#diag16,#mock18,.analysis6) .recap22 .r22head h3{color:var(--rec);font-size:16px;font-weight:750;line-height:1.5;margin:0}\n.recap22 .r22head span:last-child{margin-left:auto}\n.recap22 .r22main{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0 3px}\n:is(#diag16,#mock18,.analysis6) .recap22 .r22main strong{color:var(--dark);font-size:clamp(18px,3vw,23px);font-weight:800;line-height:1.4;letter-spacing:-.04em}\n:is(#diag16,#mock18,.analysis6) .recap22 p{color:#42546a;font-size:14px;line-height:1.55;margin:4px 0 0}\n:is(#diag16,#mock18,.analysis6) .recap22 [data-focus22]{color:#fff;background:var(--rec);padding:11px 16px;min-height:46px;border:none;border-radius:8px;box-shadow:none;white-space:normal;font:inherit;font-size:15px;font-weight:700;flex-shrink:0}\n:is(#diag16,#mock18,.analysis6) .recap22 button:disabled{opacity:.55}\n:is(#diag16,#mock18,.analysis6) .recap22 details{border:none;margin:0;padding:0;border-radius:0;background:none}\n:is(#diag16,#mock18,.analysis6) .recap22 summary{display:list-item;list-style:disclosure-closed inside;font-size:14px;color:var(--rec);font-weight:650;min-height:40px;text-align:left;line-height:1.4;padding:10px 0;cursor:pointer}\n:is(#diag16,#mock18,.analysis6) .recap22 details[open]>summary{list-style-type:disclosure-open}\n:is(#diag16,#mock18,.analysis6) .recap22 label{display:flex;align-items:center;flex-direction:row;gap:8px;cursor:pointer;min-height:42px;font-size:14px;font-weight:650;color:var(--dark);margin:0}\n:is(#diag16,#mock18,.analysis6) .recap22 input[type=\"checkbox\"]{width:19px;min-width:19px;height:19px;min-height:0;padding:0;margin:0;accent-color:var(--rec)}\n.recap22 .r22line{display:flex;align-items:flex-start;flex-wrap:wrap;justify-content:space-between;gap:0 14px;border-top:1px solid #a5b4c44d}\n.recap22 .r22line details[open]{flex-basis:100%}\n:is(#diag16,#mock18,.analysis6) .recap22 ul{padding:6px 12px;background:white;list-style:none;margin:0 0 10px;border-radius:5px}\n:is(#diag16,#mock18,.analysis6) .recap22 li{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;line-height:1.45;padding:6px 0;color:#2f4053;overflow-wrap:anywhere;font-size:13px}\n.recap22 li span:first-child{font-weight:650}\n:is(#diag16,#mock18,.analysis6) .recap22 .r22caution,.recap22 .r22details p{font-size:13px}\n.recap22 :is(button,select,input,summary):focus-visible{outline:3px solid var(--rec);outline-offset:2px}\n.recap22 [data-course22]{padding:5px;min-height:36px;width:auto;background:white;border:1px solid #acbbc6;border-radius:5px;color:var(--dark);font-size:13px}\n#mock18.focus22 .range22{background:#f6f9fc;color:var(--ed-ink);text-align:center;padding:10px;font-weight:700}\n#mock18.focus22 .m18score{grid-template-columns:auto 1fr}\n#mock18.focus22 .m18areas th{width:auto;white-space:normal;word-break:keep-all}\n#mock18.focus22 .m18areas button{font-size:14px;padding:5px 8px;margin:2px;min-height:36px}\n@media(max-width:720px){\n.recap22{padding:14px 12px}\n.recap22 .r22main{display:block}\n.recap22 [data-focus22]{width:100%;margin-top:12px}\n:is(#diag16,#mock18,.analysis6) .recap22 .r22line summary{padding:6px 0 10px;min-height:38px}\n.recap22 .r22line details{width:100%}\n.recap22 .r22head span:last-child{margin-left:0}\n}\n@media print{.recap22{display:none!important}}\n\n";document.head.appendChild(style22);
+ function collect22(){
+  const forms=[];
+  for(const code of Object.keys(bank))bank[code].forEach((form,j)=>{
+   const k=code+(j+1),s=db[k+'-paper'];
+   if(!s?.done||!s.answers)return;
+   forms.push({key:k,code,mock:true,title:'모의 '+(j+1)+'회',items:form.items.map((q,i)=>{
+    const v=s.answers[i];
+    return {n:i+1,cell:cell22(q.area,+codes22[code][j][i]),ref:k+'.'+(i+1),type:q.type,level:q.difficulty,status:!v?'blank':q.answer===v?'right':'wrong'}
+   })})
+  });
+  if(chem){
+   for(const k of keys){
+    const e=progress[k];if(!e)continue;
+    const online=e.latest15==='online'||(!e.latest15&&e.test15?.submitted);
+    const quick=e.quick15||e;
+    if(online?!e.test15?.submitted:(!quick.done||!Array.isArray(quick.right)))continue;
+    const right=new Set(quick.right||[]), answers=e.test15?.answers||{},key=D.accepted15[k];
+    const code=P[k].level;
+    forms.push({key:k,code,title:paperTitle(k).split(' · ')[0]+(code==='H'?' 통합':''),items:R[k].flatMap((r,i)=>{
+     if(!key[i])return [];
+     const n=i+1,v=answers[n],meta=process21.bank[k][i];
+     return [{n,cell:cell22(C[r[0]],meta[0]),ref:D.pairs[qkey(k,n)],type:r[1],level:meta[3],
+      status:online?!v?'blank':key[i].includes(String(v))?'right':'wrong':right.has(n)?'right':'unknown'}]
+    })})
+   }
+  }else{
+   for(const t of TERMS){
+    const d=result6(t);if(!d.full)continue;
+    forms.push({key:t+SCOPE,code:SCOPE,title:'20'+t.slice(0,2)+'년 '+t[2]+'회',items:d.rows.map((x,i)=>{
+     const z=d.by[x.id],meta=process21.bank[t+SCOPE][i];
+     return {n:x.n,cell:cell22(x.topic,meta[0]),ref:x.id,type:x.title,level:meta[3],status:z.pass?'right':z.choice===0?'blank':z.choice==null?'unknown':'wrong'}
+    })})
+   }
+  }
+  return forms.filter(f=>f.items.some(q=>q.status!=='blank'))
+ }
+ function diagnose22(forms,code){
+  const use=forms.filter(f=>f.code===code||chem&&f.code==='H');
+  const groups=new Map();
+  for(const f of use)for(const q of f.items){
+   if(q.status==='blank')continue;
+   if(!groups.has(q.cell))groups.set(q.cell,{cell:q.cell,forms:new Map(),errors:[],n:0,right:0});
+   const g=groups.get(q.cell);
+   if(!g.forms.has(f.key))g.forms.set(f.key,{title:f.title,wrong:[],unknown:[],n:0,right:0});
+   const a=g.forms.get(f.key);a.n++;g.n++;
+   if(q.status==='right'){g.right++;a.right++}else{a[q.status].push(q.n);g.errors.push(q)}
+  }
+  const picks=[];
+  for(const g of groups.values()){
+   const fs=[...g.forms.values()];g.miss=fs.filter(a=>a.wrong.length||a.unknown.length).length;
+   g.fail=fs.filter(a=>a.wrong.length).length;
+   if(g.miss<2)continue;
+   g.confirmed=g.fail>=2;g.count=g.confirmed?g.fail:g.miss;g.fs=fs;
+   g.wrong=g.errors.filter(q=>q.status==='wrong').length;
+   g.pct=rate(g.right,g.n);g.unclear=g.errors.length-g.wrong;
+   picks.push(g)
+  }
+  picks.sort((a,b)=>+b.confirmed-+a.confirmed||b.count-a.count||b.count/b.fs.length-a.count/a.fs.length||a.pct-b.pct||b.errors.length-a.errors.length||a.cell.localeCompare(b.cell,'ko'));
+  return {picks,forms:use,code,past:use.filter(f=>!f.mock).length,mocks:use.filter(f=>f.mock).length}
+ }
+ function candidate22(ref){
+  const entry=pool22[ref];if(!entry)return null;
+  const [area,action,type,difficulty,allow,family]=entry;
+  let q;
+  if(extra22[ref])q=extra22[ref];
+  else if(ref.includes('.')){
+   const [j,n]=ref.split('.');q=bank[j[0]]?.[+j[1]-1]?.items[+n-1]?.similar
+  }else{
+   const drill=chem?D.drills[ref]:DRILLS5[ref];if(!drill)return null;
+   q={q:drill[0],options:drill[1],answer:drill[2]+1,steps:drill[3]}
+  }
+  if(!q||q.answer<1||q.answer>q.options.length)return null;
+  return {...q,area,action,type,difficulty,ref,cell:cell22(area,action),allow,family}
+ }
+ const words22=t=>new Set(t.match(/[가-힣A-Za-z]{2,}/g)||[]);
+ function plan22(entries,code,exclude=[]){
+  const list=[],seen=new Set(exclude.map(k=>pool22[k]?.[5]));
+  const deck=entries.map(g=>{
+   const refs=new Set(g.errors.map(q=>q.ref)),words=words22(g.errors.map(q=>q.type).join(' ')),target=g.errors.reduce((s,x)=>s+x.level,0)/g.errors.length;
+   return Object.keys(pool22).filter(k=>{
+    const [a,j,,,allow]=pool22[k];return allow.includes(code)&&cell22(a,j)===g.cell
+   }).map(k=>{
+    const q=candidate22(k);if(!q)return null;
+    const overlap=[...words22(q.type+' '+q.q)].filter(w=>words.has(w)).length;
+    return {q,score:(refs.has(k)?100:0)+Math.min(overlap,6)*2-Math.abs(target-q.difficulty)}
+   }).filter(Boolean).sort((a,b)=>b.score-a.score||a.q.ref.localeCompare(b.q.ref))
+  });
+  for(let pass=0;pass<3;pass++)for(const options of deck){
+   if(list.length>=(chem?60:30))break;
+   const item=options.find(({q})=>!seen.has(q.family));if(!item)continue;
+   seen.add(item.q.family);list.push(item.q.ref)
+  }
+  return list
+ }
+ function key22(code,ids){
+  let h=2166136261;for(const ch of code+'|'+ids.join('|'))h=Math.imul(h^ch.charCodeAt(0),16777619);
+  return (h>>>0).toString(36)
+ }
+ function open22(code,ids,origin,sequence=1,used=[],previous=''){
+  if(!ids.length)return;
+  const key22id=key22(code,ids),books=drafts22();
+  const entry=books[key22id]??={...empty(),code,ids,sequence,used,previous};
+  entry.origin=origin;persist();focusKey22=key22id;
+  setLink('#mock-focus-'+key22id);
+  go('mock')
+ }
+ function back22(){
+  const {key,mode}=state.origin;
+  if(mode==='mock'){kind='paper';id=key[0];round=+key[1];show()}
+  else {setLink('');jump6(key.slice(0,3),'report')}
+ }
+ function mount22(place,origin){
+  const forms=collect22(),isH=origin.key.endsWith('H');
+  let code=origin.mode==='mock'?origin.key[0]:origin.key.slice(-1);
+  if(isH){
+   const has=c=>forms.some(f=>f.code===c);
+   code=has('A')&&!has('G')?'A':has('G')&&!has('A')?'G':homeLevel14==='A'?'A':'G'
+  }
+  const el=document.createElement('div');el.className='recap22 '+(chem?'rose22':'blue22');
+  place.before(el);
+  function paint(){
+   const result=diagnose22(forms,code),{picks,past,mocks}=result;
+   const first=picks[0],n=past+mocks;
+   const stats='기출 '+past+'회 · 모의 '+mocks+'회';
+   const course=isH?'<select aria-label="통합 기출과 합산할 과정" data-course22>'+['G','A'].map(c=>'<option value="'+c+'" '+(c===code?'selected':'')+'>'+levels18[c]+' + 통합</option>').join('')+'</select>':'<span>'+levels18[code]+(chem&&result.forms.some(f=>f.code==='H')?' + 통합':'')+'</span>';
+   const head='<div class="r22head"><h3>누적 약점</h3>'+course+'<span>'+stats+'</span></div>';
+   const info='서로 다른 시험에서 같은 영역과 사고 과정을 두 번 이상 틀리면 반복 오답으로 표시합니다. 맞힌 번호만 입력한 시험은 미선택을 포함한 복습 후보로 구분합니다. 이 브라우저에서 회차별 마지막으로 채점한 본시험만 집계하며, 빈칸과 채점 제외 문항은 뺍니다.';
+   el.dataset.count22=n;
+   const note=first?'<strong>'+safe(first.cell)+'</strong><p>'+(first.confirmed?'출제된 '+first.fs.length+'회 중 '+first.count+'회에서 오답':'미선택을 포함해 '+first.count+'회에서 놓친 복습 후보')+' · '+first.right+' / '+first.n+' 정답</p>':'<p>'+(n<2?'다른 회차까지 채점하면 반복되는 오답을 확인할 수 있습니다.':'같은 영역과 사고 과정에서 두 회 이상 반복된 오답이 없습니다.')+'</p>';
+   const details=picks.map((g,i)=>{
+    const title=g.confirmed?g.fail+'회 오답':g.miss+'회 복습 후보';
+    const evidence=g.fs.map(f=>{
+     const text=[f.wrong.length?'오답 '+f.wrong.join('·')+'번':'',f.unknown.length?'미선택 '+f.unknown.join('·')+'번':''].filter(Boolean).join('　');
+     return '<li><span>'+safe(f.title)+'</span><span>'+(text||'모두 정답')+'</span></li>'
+    }).join('');
+    const possible=plan22([g],code).length;
+    return '<div class="r22line"><label><input type="checkbox" data-pair22="'+i+'" '+(possible?'checked':'disabled')+'><span>'+safe(g.cell)+'</span></label><details><summary>'+title+' · '+g.pct+'% 정답</summary><ul>'+evidence+'</ul></details></div>'
+   }).join('');
+   el.innerHTML=head+'<div class="r22main"><div>'+note+'</div>'+(first?'<button type="button" data-focus22></button>':'')+'</div>'+
+    (first?'<details class="r22details"><summary>복습 범위와 회차별 근거 · '+picks.length+'개</summary>'+(picks.length>1?'<label class="r22all"><input type="checkbox" checked data-all22> 전체 선택</label>':'')+details+'<p>'+info+'</p></details>':'')+
+    (picks.some(g=>!g.confirmed)?'<p class="r22caution">복습 후보에는 오답과 빈칸을 구분할 수 없는 미선택 문항이 포함됩니다.</p>':'');
+   const select=el.querySelector('[data-course22]');if(select)select.onchange=()=>{code=select.value;paint()};
+   el.closest('#diag16,.analysis6,#m18result')?.querySelector('#output17')?.setAttribute('data-notice22',first?'누적 '+n+'회  ·  '+first.cell+'  ·  '+first.count+'회 '+(first.confirmed?'오답':'복습 후보'):'');
+   if(!first)return;
+   const btn=el.querySelector('[data-focus22]'),all=el.querySelector('[data-all22]'),boxes=Array.from(el.querySelectorAll('[data-pair22]:enabled'));
+   function update(){
+    const selected=boxes.filter(b=>b.checked).map(b=>picks[+b.dataset.pair22]);
+    if(all){all.checked=selected.length===boxes.length;all.indeterminate=!!selected.length&&!all.checked}
+    const ids=plan22(selected,code),prior=drafts22()[key22(code,ids)];
+    btn.disabled=!ids.length;
+    btn.textContent=ids.length?'맞춤 시험지 '+ids.length+'문항 '+(prior?.done?'결과 보기':prior&&Object.keys(prior.answers).length?'이어 풀기':'풀기'):'복습 범위 선택';
+    btn.onclick=()=>open22(code,ids,origin)
+   }
+   boxes.forEach(b=>b.onchange=update);if(all)all.onchange=()=>{boxes.forEach(b=>b.checked=all.checked);update()};
+   update()
+  }
+  paint()
+ }
+
+
+ function focusResult22(){
+  const d=report(),groups=[...new Set(rows.map(q=>q.cell))].map(cell=>{
+   const a=d.items.filter((q,i)=>rows[i].cell===cell),miss=a.filter(x=>x.status!=='right');
+   return {cell,n:a.length,miss,right:a.length-miss.length}
+  });
+  const missed=groups.flatMap(x=>x.miss);
+  return '<section id="m18result"><div class="m18resulttitle"><h2>맞춤 시험지 · '+state.sequence+'회 분석지</h2></div>'+
+  '<div class="m18score"><div class="m18ring" style="--rate:'+d.percent+'%"><b>'+d.percent+'%</b></div><div><strong>'+d.right+' / '+rows.length+' 정답</strong><span>오답 '+d.wrong+'　빈칸 '+d.blank+'</span></div></div>'+
+  '<div class="m18route"><button class="m18primary" data-act="explain">문항별 해설</button>'+
+  (more22().length?'<button data-act="next22">같은 범위 더 풀기</button>':'')+
+  '<button data-act="source22">누적 진단으로</button></div><div id="output17"></div>'+
+  '<h3>영역별 사고 과정</h3><table class="m18areas"><thead><tr><th>복습 범위</th><th>정답 수</th><th>다시 풀 번호</th></tr></thead><tbody>'+
+  groups.map(g=>'<tr><th scope="row">'+safe(g.cell)+'</th><td>'+g.right+' / '+g.n+'</td><td>'+(g.miss.map(q=>'<button data-jump="'+(q.n-1)+'">'+q.n+'번</button>').join('')||'모두 정답')+'</td></tr>').join('')+
+  '</tbody></table><p class="m18lead">'+(missed.length?'놓친 문항은 번호를 누르면 해설이 열립니다.':'이번 맞춤 시험지를 모두 맞혔습니다.')+' 연습 결과는 본시험의 누적 진단에 포함되지 않습니다.</p></section>'
+ }
+ function more22(){
+  const groups=[...new Set(rows.map(q=>q.cell))].map(cell=>({cell,errors:rows.filter(q=>q.cell===cell).map(q=>({...q,level:q.difficulty}))}));
+  return plan22(groups,id,[...state.used,...state.ids])
+ }
+ function show22(){
+  const saved=drafts22()[focusKey22];
+  if(!saved||!Object.hasOwn(bank,saved.code)||!Array.isArray(saved.ids)||!saved.ids.length||!saved.ids.every(k=>Object.hasOwn(pool22,k)&&pool22[k][4].includes(saved.code))){
+   kind='paper';id=Object.keys(bank)[0];round=1;show();return
+  }
+  id=saved.code;state=saved;rows=state.ids.map(candidate22);
+  meta={chem,level:levels18[id],mock:true,variant:true,focus22:true,label:'맞춤 유사문제',round:String(state.sequence),year:2026,count:rows.length,user:{name:db.student||'',date:db.date||''}};
+  const skin=edition11.palette(meta);
+  const cells=[...new Set(rows.map(q=>q.cell))];
+  host.innerHTML='<div id="mock18" class="focus22" style="'+skin+'">'+
+   '<p class="m18warn" '+(remember?'hidden':'')+'>현재 브라우저에 답안을 저장할 수 없습니다.</p>'+
+   '<section class="m18skin" style="'+skin+'">'+
+   (state.done?focusResult22():'<div data-gridbar20><b>맞춤 시험지 '+state.sequence+'회 · '+rows.length+'문항</b><button data-act="source22">누적 진단으로</button></div>'+
+   '<div class="range22">'+safe(cells[0])+(cells.length>1?' 외 '+(cells.length-1)+'개':'')+'</div>'+edition11.cover(meta))+
+   '<div class="m18controls"><button data-print18="paper">시험지 인쇄</button><button data-print18="key">해설 인쇄</button>'+
+   (state.done?'<button data-act="reset">다시 풀기</button>':'')+(state.previous?'<button data-act="prior22">이전 시험지</button>':'')+'</div>'+
+   '<div class="m18dock"><span id="m18count" aria-live="polite"></span>'+
+   (state.done?'<button data-act="filter" aria-pressed="false">오답만</button><button data-act="expand">해설 펼치기</button>':'<button data-act="grid" data-open20>전체 답안 입력</button><button class="m18primary" data-act="submit">채점하고 분석지 보기</button>')+
+   '</div><div class="m18rows">'+rows.map(question).join('')+'</div>'+
+   '<div class="m18end"><button data-act="top">맨 위로</button>'+(state.done?'<button data-act="source22">누적 진단으로</button>':'<button class="m18primary" data-act="submit">채점하고 분석지 보기</button>')+'</div></section></div>';
+  wire22(true)
+ }
+
  const rec=(k,n=round)=>db[id+n+'-'+k]??=empty();
  const setLink=hash=>{try{history.replaceState(history.state,'',location.href.split('#')[0]+hash)}catch{}};
- const tag=()=>subject+'대회 '+levels18[id]+' '+round+'회';
+ const tag=()=>focus22()?'맞춤 시험지 '+state.sequence+'회':subject+'대회 '+levels18[id]+' '+round+'회';
  const rate=(r,n)=>n?Math.round(r*100/n):0;
  const correct=(item,ans)=>item.answer===ans;
  const errors=()=>all.map((q,i)=>i).filter(i=>!correct(all[i],source.answers[i]));
@@ -1213,6 +1425,7 @@ const mock18=(()=>{
   })
  }
  function grade18(points,wrong,blank){
+  if(focus22())return {score:(wrong+blank)+'문항',grade:'누적 복습',goal:wrong+blank?'틀린 문항 복습':'모두 정답'};
   if(mode())return {score:(wrong+blank)+'문항',grade:kind==='retry'?'오답 복습':kind==='parallel'?'전체 복습':'추가 복습',goal:wrong+blank?'틀린 유형 다시 풀기':'다음 회차 도전'};
   const samples=chem?keys.filter(k=>P[k].level===id).map(k=>predictPrize8(k).cuts.map(x=>x*50/D.accepted15[k].filter(Boolean).length)):TERMS.map(t=>EST8.terms[t].cuts);
   const cuts=samples[0].map((_,j)=>Math.round(samples.reduce((s,x)=>s+x[j],0)/samples.length));
@@ -1231,7 +1444,7 @@ const mock18=(()=>{
   const right=items.length-missed.length,blank=items.filter(x=>x.status==='blank').length,wrong=missed.length-blank;
   const points=chem?3*right-wrong:(4*right-wrong)*25/items.length;
   for(const q of missed)tips[q.area]??=q.type+' 다시 풀기';
-  return {mock:true,variant:mode(),subject,title:'예상 '+round+'회'+(mode()?kind==='retry'?' 오답':kind==='parallel'?' 유사':' 추가 '+kind.slice(4):''),level:levels18[id],name:db.student||'',
+  return {mock:true,variant:mode(),subject,title:focus22()?'맞춤 '+state.sequence+'회':'예상 '+round+'회'+(mode()?kind==='retry'?' 오답':kind==='parallel'?' 유사':' 추가 '+kind.slice(4):''),level:levels18[id],name:db.student||'',
    ...grade18(points,wrong,blank),percent:rate(right,items.length),blankCount:blank,history:mode()?[]:history18(),
    priority:missed.slice(0,3).map(q=>q.n),tips,items,right,wrong,blank}
  }
@@ -1251,7 +1464,7 @@ const mock18=(()=>{
  function goals20(d){
   if(mode())return '';
   const names=['개념 이해','법칙 적용','자료 해석','복합 추론'];
-  const codes={"a":["0001011101111321210220323","1110011111113211101213213","0110111023211111032221133","1110112111111013231012233"]}[id][round-1];
+  const codes=codes22[id][round-1];
   const group=[...new Set(d.items.map(q=>q.area))];
   const split=arr=>names.map((name,j)=>{
    const matched=arr.filter(q=>+codes[q.n-1]===j);
@@ -1359,11 +1572,12 @@ const mock18=(()=>{
   const mine=state.answers[i],done=state.done,hit=correct(q,mine);
   const choices=q.options.map((o,j)=>'<button type="button" data-opt18="'+(j+1)+'" aria-pressed="'+(mine===j+1)+'"'+(done?' disabled':'')+(done&&q.answer===j+1?' class="m18correct"':'')+'><b>'+icons[j]+'</b><span>'+rich(o)+'</span></button>').join('');
   return '<article class="m18q" data-idx="'+i+'" data-hit="'+hit+'" id="mq18-'+i+'">'+
-   '<div class="m18stem"><b>'+pad(i+1)+'</b><div>'+(mode()?'<small>모의고사 '+(q.origin?q.origin+'회 ':'')+(q.base+1)+'번 연계</small>':'')+markup(q)+'</div></div>'+
+   '<div class="m18stem"><b>'+pad(i+1)+'</b><div>'+(focus22()?'':mode()?'<small>모의고사 '+(q.origin?q.origin+'회 ':'')+(q.base+1)+'번 연계</small>':'')+markup(q)+'</div></div>'+
    '<div role="group" aria-label="'+(i+1)+'번 보기" class="m18options">'+choices+'</div>'+
-   (done?'<div class="m18check"><b>'+(hit?'정답':mine?'오답 · 내 답 '+icons[mine-1]:'미응답')+'</b><span>'+safe(q.area)+' · '+safe(q.type)+'</span></div><details class="m18answer"><summary>정답 '+icons[q.answer-1]+' · 풀이 과정</summary>'+solution(q)+'</details>':'')+'</article>'
+   (done?'<div class="m18check"><b>'+(hit?'정답':mine?'오답 · 내 답 '+icons[mine-1]:'미응답')+'</b><span>'+safe(q.area)+' · '+safe(focus22()?skill22[q.action]:q.type)+'</span></div><details class="m18answer"><summary>정답 '+icons[q.answer-1]+' · 풀이 과정</summary>'+solution(q)+'</details>':'')+'</article>'
  }
  function show(start=true){
+  if(focus22())return show22();
   all=bank[id][round-1].items;source=rec('paper');
   const miss=errors();
   if(kind==='retry'&&(!source.done||!miss.length))kind='paper';
@@ -1389,11 +1603,15 @@ const mock18=(()=>{
    '</div><div class="m18rows">'+rows.map(question).join('')+'</div>'+
    '<div class="m18end"><button data-act="top">'+(state.done?'진단으로':'맨 위로')+'</button>'+
    (state.done?'':'<button class="m18primary" data-act="submit">채점하고 분석지 보기</button>')+'</div></section></div>';
+  wire22(start)
+ }
+ function wire22(start){
   frame=host.querySelector('#mock18');frame.querySelector('.m18skin').editionMeta11=meta;
   filter='all';
   if(state.done){
    frame.querySelector('#output17').innerHTML='<label>이름<input id="name17" maxlength="14" placeholder="선택 입력" autocomplete="off"></label>';
-   install17(report)
+   install17(report);
+   if(!mode())mount22(frame.querySelector('.m18lead'),{key:id+round,mode:'mock'})
   }
   const names=frame.querySelectorAll('.edPersonal11 i');
   if(names.length)names.forEach((el,i)=>{
@@ -1410,7 +1628,7 @@ const mock18=(()=>{
    const nameplate=frame.querySelector('[data-gridbar20]');
    nameplate.after(frame.querySelector('.m18dock'));if(!mode())nameplate.remove()
   }
-  frame.onclick=act;counter();setLink('#mock-'+id+'-'+round+(mode()?'-'+kind:''));
+  frame.onclick=act;counter();setLink(focus22()?'#mock-focus-'+focusKey22:'#mock-'+id+'-'+round+(mode()?'-'+kind:''));
   if(start)window.scrollTo(0,0)
  }
  function counter(){
@@ -1441,6 +1659,9 @@ const mock18=(()=>{
    persist();counter();return
   }
   switch(f.act){
+   case 'source22':back22();break;
+   case 'prior22':focusKey22=state.previous;show22();break;
+   case 'next22':open22(id,more22(),state.origin,state.sequence+1,[...state.used,...state.ids],focusKey22);break;
    case 'paper':case 'parallel':case 'retry':kind=f.act;show();break;
    case 'submit':{
     const blanks=rows.filter((x,i)=>!state.answers[i]).length;
@@ -1470,12 +1691,14 @@ const mock18=(()=>{
  window.addEventListener('afterprint',()=>{delete document.body.dataset.mockPrint});
  function mount(el){
   host=el;
+  const requested=location.hash.match(/^#mock-focus-([a-z0-9]+)$/);
+  if(requested&&Object.hasOwn(drafts22(),requested[1])){kind='focus';focusKey22=requested[1];show22();return}
   const m=location.hash.match(/^#mock-([GAab])-([1-4])(?:-(retry|parallel|more[0-9]+))?$/);
   const preferred=chem?(homeLevel14||P[current]?.level):SCOPE;
   id=m&&bank[m[1]]?m[1]:bank[preferred]?preferred:Object.keys(bank)[0];
   round=m?+m[2]:1;kind=m?.[3]||'paper';show()
  }
- return {mount,makeRow,report}
+ return {mount,makeRow,report,mount22}
 })();
 
 const edition11=(()=>{
