@@ -557,14 +557,16 @@ function buildPage17(d){
   T(490,375,d.variant?'같은 유형을 다시 풀며 이해한 내용을':'같은 과정의 채점 기록이 두 회 이상이면',12.5,muted);
   T(490,391,d.variant?'문항별 해설과 비교하세요.':'회차별 정답률을 비교할 수 있습니다.',12.5,muted)
  }
- cap(35,422,'03','영역별 분석');
+ const move21=d.paper21?96:0;
+ if(move21)process21.print(400,d,pen,accent,ink,muted,warn,rule,tint);
+ cap(35,422+move21,'03','영역별 분석');
  const focusText=focus?'우선 복습   '+focus.area+'   ·   '+focus.miss.length+'문항':info.pending?'남은 '+info.pending+'문항을 먼저 풀어 보세요.':'채점한 문항을 모두 맞혔습니다.';
- E(759,421,focusText,13.4,focus?warn:green,true,457);
- const bottom=chem?819:679,dy=(bottom-463)/areas.length;
- R(35,435,724,28,ink,4);
- [['영역',67],['정답 / 채점',247],['정답률',342],['다시 풀 번호',410],['복습 방법',550]].forEach(([s,x])=>T(x,454,s,12.6,white,true));
+ E(759,421+move21,focusText,13.4,focus?warn:green,true,457);
+ const bottom=chem?819:679,dy=(bottom-463-move21)/areas.length;
+ R(35,435+move21,724,28,ink,4);
+ [['영역',67],['정답 / 채점',247],['정답률',342],['다시 풀 번호',410],['복습 방법',550]].forEach(([s,x])=>T(x,454+move21,s,12.6,white,true));
  areas.forEach((a,i)=>{
-  const y=463+dy*i,mid=y+dy/2,base=mid+4.7,first=a===focus;
+  const y=463+move21+dy*i,mid=y+dy/2,base=mid+4.7,first=a===focus;
   if(first||i%2)R(35,y,724,dy,first?pale:'#F7F9FB');
   if(first)R(35,y,3,dy,warn);
   C(51,base,pad(i+1),11.8,first?warn:muted,true);
@@ -686,7 +688,7 @@ function physicsReport17(d){
  const grade=g?g.label:'—';
  const goal=g?(g.rank?labels8()[g.next]+'까지 약 '+g.need+'문항':'예상 최고 등급'):'—';
  return {
-  subject:'물리',level:level==='a'?'초급':'중급',
+  paper21:d.t+level,subject:'물리',level:level==='a'?'초급':'중급',
   title:'20'+d.t.slice(0,2)+'년 '+d.t[2]+'회',
   name:(st().student6||'').trim(),
   score:g?pts8(g.points):'—',grade,goal,percent:d.pct,estimate:!!g&&!g.exact,blankCount:g?.exact?g.blank:null,
@@ -723,10 +725,17 @@ function report(){
   const a=d.by[x.id],state=!a?'미채점':a.pass?'정답':a.choice===0?'빈칸':a.choice==null?'미구분':'오답';
   return '<div class="row6" data-miss="'+(a?.pass===false)+'"><b>'+x.n+'번</b><div><strong>'+escapeText(x.title)+'</strong><small>'+escapeText(x.pattern)+(a?(a.choice?'　내 답 '+numbers[a.choice-1]:'')+'　정답 '+numbers[x.answer-1]+(x.fixed?' · 정정 반영':''):'')+'</small>'+(a?note8(x):'')+'</div><span class="status6 '+(a?a.pass?'green6':a.choice===0?'blank16':a.choice==null?'unknown16':'red6':'')+'">'+state+'</span><div class="actions">'+(a?button5('watch:'+x.id,'3D·판서')+btn('유사문제','single:'+x.id):button5('read:'+x.id,'문제 보기'))+'</div>'+(a?'<details class="sol19"><summary>'+x.n+'번 해설</summary><p>'+formula(x.work)+'</p></details>':'')+'</div>'
  }).join('')+'<p id="emptyMiss6" hidden>오답이 없어.</p></section>';
- root.innerHTML='<div class="analysis6 report16">'+intro+'<div class="tools19"><button type="button" class="primary" id="showSolutions19">문항별 해설 보기</button>'+btn('문제로 돌아가기','exam')+btn('전체 답안 입력','sheetMode')+'</div><div id="output17"></div>'+summary+gradePanel8(d)+insights+'<div class="duo6">'+areas+focus+'</div>'+historyChart16(t)+details+itemsList+'</div>';
+ root.innerHTML='<div class="analysis6 report16">'+intro+'<div class="tools19"><button type="button" class="primary" id="showSolutions19">문항별 해설 보기</button>'+btn('문제로 돌아가기','exam')+btn('전체 답안 입력','sheetMode')+'</div><div id="output17"></div>'+summary+gradePanel8(d)+'<div id="processHost21"></div>'+insights+'<div class="duo6">'+areas+focus+'</div>'+historyChart16(t)+details+itemsList+'</div>';
  $('diagTerm').onchange=e=>jump6(e.target.value,'report');
  mountGrade8(d);
  install17(()=>physicsReport17(d));
+ process21.draw($('processHost21'),physicsReport17(d),n=>{
+  if($('onlyMiss6').getAttribute('aria-pressed')==='true')$('onlyMiss6').click();
+  const item=root.querySelectorAll('.list6 .row6')[n-1];
+  const box=item.querySelector('.sol19');
+  if(box){box.open=true;box.querySelector('summary').focus({preventScroll:true})}
+  item.style.scrollMarginTop='85px';item.scrollIntoView({block:'start'});
+ },ns=>start(ns.map(n=>d.rows[n-1].id)));
  $('showSolutions19').onclick=()=>{
   const list=root.querySelector('.list6');
   if($('onlyMiss6').getAttribute('aria-pressed')==='true')$('onlyMiss6').click();
@@ -932,6 +941,129 @@ function solution(x){
 // One paper design for the interactive sheet and the A4 edition.
 // Predicted papers, with independent progress per course, form and review set.
 // Shared answer sheet for printed and on-screen practice.
+// Past exam blueprint. Only scored rows participate in a learner's diagnosis.
+const process21=(()=>{
+ const bank={"262a":[[0,"달과 지구에서 질량과 무게의 차이를 구별한다","달과 지구의 무게",1],[0,"소금쟁이 다리와 물 표면 사이에 작용하는 힘을 찾는다","소금쟁이와 표면장력",1],[0,"날개 주위 공기의 흐름을 설명할 원리를 떠올린다","날개 주위 유동과 양력",1],[0,"접촉면의 상태에 따라 마찰의 크기와 방향을 판단한다","마찰과 미끄럼",2],[0,"출발과 급정거 때 몸의 움직임을 관성으로 설명한다","관성과 질량",2],[0,"공이 튈 때 에너지의 변화와 두 물체가 주고받는 힘을 구별한다","튀는 공의 에너지",3],[1,"운동량 보존 법칙으로 충돌 뒤 두 물체의 속도를 비교한다","정면 충돌의 운동량",3],[0,"알짜힘과 가속도의 관계에 비추어 운동에 관한 진술을 가린다","알짜힘과 가속도",3],[1,"진자의 주기 식으로 길이와 중력의 영향을 비교한다","단진자의 주기",3],[1,"낙하 높이와 중력 가속도를 속력 식에 대입한다","자유 낙하 속력",2],[0,"코일을 회전시킬 때 전류가 생기는 원리를 구별한다","전자기 유도",1],[0,"대전 과정과 전하 사이의 힘에 관한 설명을 판별한다","마찰 대전과 전하",2],[0,"가정용 회로에서 각 기기와 전체 회로의 특성을 구별한다","집에서 전기 기구를 병렬로 연결하는 까닭",2],[1,"축전기의 용량 식에서 판의 넓이와 간격의 영향을 비교한다","평행판 축전기의 용량",3],[0,"전자기파 종류별로 진동수의 상대적인 크기를 비교한다","전자기파의 진동수 순서",1],[0,"얇은 비눗막에서 색무늬를 만드는 빛의 성질을 찾는다","비눗막의 간섭색",1],[0,"매질의 경계에서 빛의 진행 방향이 바뀌는 까닭을 찾는다","매질에 따른 굴절",2],[0,"컵 바깥의 물방울이 어디에서 비롯되었는지 판단한다","차가운 컵의 물방울",1],[0,"숟가락을 따라 열이 이동하는 방식을 구별한다","금속 숟가락의 열전도",1],[3,"압력이 일정할 때 기체의 부피 변화를 일의 방향과 연결한다","등압 기체의 팽창 일",3],[0,"구성 입자의 특징으로 물질의 상태를 구별한다","플라스마 상태",1],[0,"밀도의 뜻을 바탕으로 물체가 뜨는 조건을 판단한다","밀도와 상태 변화",3],[0,"전자 궤도에 관한 설명을 원자 모형을 제안한 과학자와 연결한다","보어의 원자 모형",1],[0,"빛에 의해 전자가 나오는 조건과 그 의미를 구별한다","광전효과와 문턱 진동수",3],[0,"관성계에서 측정한 빛의 속력과 길이에 관한 진술을 가린다","특수상대성 이론의 두 원리",2]],"261a":[[0,"관성계의 조건과 빛의 속력에 관한 가정을 구별한다","빛의 속력과 관성계",2],[0,"유도 전류의 방향을 정하는 법칙의 의미를 떠올린다","유도 전류의 방향",1],[2,"전기장 화살표와 점들의 상대적 위치로 전위 순서를 읽는다","전기장과 전위",2],[2,"부피와 온도 그래프의 절편이 뜻하는 온도를 해석한다","절대 온도와 기체 부피",2],[0,"태양을 구성하는 입자의 상태를 이온화의 뜻과 연결한다","플라스마와 이온화",2],[3,"원운동에서 힘의 방향을 찾고 이동 방향과 비교해 일을 판단한다","등속 원운동과 일",3],[0,"한 옥타브 차이가 진동수에서 무엇을 뜻하는지 떠올린다","옥타브와 진동수",1],[0,"방사선의 종류에 따라 구성 입자와 투과력을 구별한다","방사선의 종류",2],[1,"궤도에서 쓸고 간 면적에 관한 법칙으로 운동을 비교한다","케플러의 면적 법칙",3],[3,"관의 단면적에서 유속을 구한 뒤 압력 관계를 따진다","좁아지는 관과 압력",3],[0,"다른 단위를 조합해 나타내는 단위와 기본 단위를 구별한다","국제 단위계의 기본 단위",1],[1,"왕복 거리와 전체 시간을 같은 단위 체계로 맞춰 평균 속력을 구한다","왕복 운동의 평균 속력",3],[1,"등속 운동에서 힘이 평형을 이루는 조건으로 두 힘을 비교한다","등속 운동과 힘의 평형",2],[0,"잠수할 때 귀에서 느끼는 변화를 수압과 연결한다","깊이에 따른 물의 압력",1],[3,"직렬 전구에 전압이 나뉘는 방식과 밝기의 관계를 연결한다","전구를 직렬로 연결할 때의 밝기",2],[0,"햇빛으로 피부가 따뜻해지는 열전달 방식을 구별한다","전도·대류·복사",1],[0,"압축 전후 분자 수와 공간의 변화를 구분해 충돌을 설명한다","압축되는 공기와 충돌",2],[0,"버스의 운동에 따라 승객이 움직이는 까닭을 구별한다","버스 안에서의 관성",3],[3,"컵의 열전달과 물방울 생성 과정을 시간 순서로 연결한다","이슬이 맺히는 이유",3],[0,"높은 산과 압력솥에서 끓는점에 영향을 주는 조건을 비교한다","압력과 끓는점",3],[0,"발광 다이오드의 구조와 작동 조건에 관한 설명을 가린다","발광 다이오드",2],[0,"원자를 이루는 입자의 전하와 질량 분포를 구별한다","원자핵과 전자",3],[1,"밀어낸 물의 무게를 이용해 부력의 크기와 방향을 판단한다","밀어낸 물의 무게와 부력",2],[0,"물방울 안팎의 경계에서 일어나는 빛의 변화를 순서대로 구별한다","무지개와 빛의 경로",2],[0,"제동할 때 운동 에너지가 어떤 형태로 바뀌는지 판단한다","제동과 에너지 전환",2]],"252a":[[0,"온도에 따른 길이 변화를 고려한 생활 사례를 구별한다","열팽창과 수축의 생활 사례",2],[0,"입자가 퍼지는 현상과 물질의 상태가 변하는 현상을 구별한다","확산과 증발 구분",2],[0,"젖은 모래에서 물이 증발할 때 열이 이동하는 방향을 판단한다","증발 냉각",2],[0,"힘을 나타내는 데 필요한 요소를 구별한다","힘의 삼요소",1],[1,"같은 힘을 받는 면의 넓이로 압력을 비교한다","압력과 접촉 면적",2],[0,"물이 얼 때의 변화와 기화가 일어나는 조건을 구분한다","물의 결빙과 기화",3],[0,"온실기체의 역할을 바탕으로 지표 온도에 미치는 영향을 판단한다","온실기체와 지구 온난화",3],[0,"각 기기의 자석이 작동할 때 전류가 필요한지 구별한다","전자석과 나침반",2],[0,"태양 에너지와 적외선 영상에 공통된 열전달 방식을 찾는다","복사에 의한 열전달",2],[0,"광합성 전후에 에너지가 어떤 형태로 존재하는지 구별한다","광합성의 에너지 전환",2],[2,"회로도에서 전지의 방향과 연결 상태를 읽어 전구의 밝기를 비교한다","전구가 가장 밝게 켜지는 회로",3],[0,"빛을 모으거나 시야를 넓히는 데 적합한 거울을 구별한다","집광 거울과 넓은 시야",2],[0,"렌즈의 종류와 물체의 거리에 따라 상의 방향과 크기를 구별한다","볼록 렌즈가 먼 물체의 상을 만드는 원리",2],[1,"쿨롱 법칙에 전하량과 거리를 대입해 두 전기력을 비교한다","쿨롱 힘과 작용 반작용",3],[1,"비열의 정의에 따라 열량, 질량, 온도 변화의 단위를 조합한다","비열과 온도 변화",2],[0,"파면의 각 점이 새 파면을 만드는 방식을 설명하는 원리를 찾는다","하위헌스 원리",1],[3,"전하량과 전압으로 전기적 일을 구한 뒤 걸린 시간과 연결한다","전하와 전력",3],[0,"파원과 관찰자의 상대적인 움직임에 따라 소리의 높낮이를 판단한다","서로 가까워질 때의 도플러 효과",3],[3,"막대의 전하로 전자의 이동을 추적해 금속박의 전하를 판단한다","검전기의 정전기 유도",2],[1,"운동 방향별로 상대 속력을 구해 가능한 범위를 비교한다","상대 속력의 범위",3],[3,"스크린에 상이 맺히는 조건과 색에 따른 굴절 차이를 연결한다","렌즈의 실상과 색 분리",3],[2,"상태 변화 그림에서 화살표의 출발점과 도착점을 비교한다","플라스마와 응고",3],[0,"음극선 실험의 성과와 이를 밝힌 과학자를 연결한다","전자의 발견",1],[1,"만유인력 법칙을 이용해 질량과 거리의 영향을 비교한다","만유인력 법칙",2],[0,"전류의 방향에 따라 전도 특성이 달라지는 소자를 구별한다","다이오드의 정류",1]],"251a":[[0,"단열 효과에 따라 에너지 손실이 달라지는 사례를 가린다","에너지 절약과 단열",2],[0,"유리컵 안팎의 온도 차이가 팽창에 미치는 영향을 판단한다","유리컵의 불균일 팽창",2],[0,"일의 뜻과 운동 에너지 및 위치 에너지의 특성을 구별한다","일과 에너지의 관계",3],[0,"전자의 이동 방향과 회로의 전류 및 전압에 관한 진술을 판단한다","전류의 방향과 전압",3],[2,"가열 전후의 온도 차이를 읽고 세 물질의 비열을 비교한다","같은 열량과 비열",3],[0,"거울의 종류와 물체의 거리에 따라 상의 특징을 구분한다","볼록 거울과 오목 거울의 상",3],[0,"이슬이 생길 때 물의 상태가 어떻게 바뀌는지 판단한다","이슬의 응결",1],[2,"원그래프의 비율과 우주를 구성하는 성분에 관한 설명을 대조한다","우주 구성과 암흑에너지",3],[0,"고전 정보와 양자 정보의 표현 방식과 복제 가능성을 비교한다","비트와 큐비트",2],[0,"에너지 양자화의 의미를 빛의 에너지와 연결한다","양자와 광양자",2],[2,"이중 슬릿 무늬의 밝고 어두운 위치에서 파동의 겹침을 해석한다","이중 슬릿 간섭",2],[0,"빛을 섞는 과정과 염료가 빛을 흡수하는 과정을 구별한다","빛과 염료의 삼원색",3],[1,"시간과 거리의 단위를 통일해 세 물체의 속력을 비교한다","속력 단위 통일",3],[0,"열이 전달되는 방식과 방향에 관한 설명을 판단한다","열전달과 에너지 보존",3],[0,"회로에 넣은 물질의 전기 전도성을 구별한다","회로의 부도체",2],[0,"줄이 팽팽할 때 전달하는 힘의 종류를 찾는다","줄에 작용하는 장력",1],[0,"교류의 방향 변화와 주파수에 관한 설명을 판별한다","교류의 방향과 주파수",2],[0,"매질이 바뀔 때 색에 따른 빛의 속력과 파장 변화를 구별한다","매질이 바뀔 때 빛",3],[0,"입자의 전하와 전하량이 가질 수 있는 값의 특징을 구별한다","전자와 전하량 양자화",3],[2,"그림에서 두 물체가 잠긴 비율을 읽어 밀도 순서를 판단한다","떠 있는 물체의 밀도",2],[2,"연속 사진의 점 간격으로 속력을 비교하고 방향을 알 수 있는지 따진다","공의 같은 시간 간격 사진",3],[0,"평행한 빛을 모을 수 있는 거울과 렌즈를 구별한다","빛을 모으는 거울과 렌즈",2],[2,"거리와 시간 그래프의 기울기로 두 물체의 속력을 비교한다","거리 시간 직선의 속력",2],[0,"신기루가 보이는 까닭을 공기층에 따른 빛의 경로와 연결한다","신기루와 굴절",2],[1,"전하의 부호와 크기에 따라 전기력의 방향과 크기를 비교한다","전하 사이 힘의 상호작용",3]],"242a":[[1,"온도 환산식에서 두 온도 눈금의 간격과 기준점을 비교한다","절대온도와 섭씨 환산",2],[0,"수소 원자를 이루는 입자의 전하와 상호작용을 구별한다","양성자의 전하와 수소 원자",2],[0,"태양과 지구의 물리적 특성과 행성의 위치를 비교한다","태양과 지구의 비교",2],[0,"물방울을 지난 빛이 여러 색으로 보이는 까닭을 판단한다","물방울과 무지개",2],[0,"건전지의 구성과 에너지 전환에 관한 진술을 가린다","건전지의 에너지 변환",2],[2,"화면 그림에서 같은 길이에 놓인 화소 수를 비교한다","화면 화소 밀도",2],[2,"광원의 모양과 물체의 배치를 읽어 그림자 경계를 비교한다","점광원과 그림자 확대",2],[0,"물질의 종류에 따라 전류가 흐를 수 있는지 구별한다","회로를 닫는 도체",2],[2,"거리와 시간 그래프에서 같은 거리를 이동한 시간을 비교한다","거리 시간 그래프 비교",3],[0,"전자석의 극을 바꾸는 조작과 세기를 바꾸는 조작을 구별한다","전자석의 극 바꾸기",2],[3,"코일의 전류 방향에서 자극을 찾고 나침반이 놓일 방향을 추론한다","전류의 자기장과 나침반",3],[3,"구멍의 깊이에 따른 수압 차이를 분출 속력과 유량에 연결한다","물의 깊이와 분출 속력",3],[0,"태양전지의 에너지 전환 방식과 사용 조건을 판단한다","태양전지의 에너지 전환",2],[2,"표에서 추의 질량에 따른 용수철 길이의 변화 규칙을 찾는다","용수철 길이와 늘어난 길이",3],[0,"냉장고 문을 열 때 온도 차에 따른 공기의 움직임을 판단한다","냉장고 입구의 대류",2],[1,"자석의 양쪽 극에 작용하는 힘으로 물 위 자석의 방향을 정한다","물에 띄운 자석의 방향",3],[3,"빨대를 굽혔을 때 질량중심의 이동과 돌림힘의 방향을 연결한다","굽힌 빨대의 질량중심",4],[0,"전지에 넣을 물질에 움직일 수 있는 이온이 있는지 구별한다","전지의 전해질",2],[1,"두 이동 수단의 속력 단위를 맞추고 상대 속력을 계산한다","같은 방향의 상대 속력",3],[1,"물과 공기의 경계에서 법선을 기준으로 굴절 경로를 찾는다","물에서 공기로 나오는 빛",3],[0,"온실기체와 지구 복사에 대한 글에서 에너지 이동 방향을 판단한다","온실가스와 지구 복사",3],[0,"코일의 전류와 철심의 역할에 대한 설명을 구별한다","철심이 든 전자석",3],[0,"원자와 원자핵을 구성하는 입자와 각각의 크기를 구분한다","원자와 원자핵의 구성",2],[0,"기준 물질과 밀도를 비교한 비가 뜻하는 물리량을 찾는다","비중의 정의",1],[2,"각 경사면 그림에서 높이와 길이의 비를 읽어 필요한 힘을 비교한다","경사면의 높이와 길이",3]],"241a":[[0,"힘을 제거한 뒤에도 변형이 남는 경계의 의미를 구별한다","영구 변형과 항복점",1],[0,"빛이 퍼지는 방향과 파장 범위로 레이저의 특징을 가린다","레이저의 방향성과 파장",2],[2,"그림에서 자기 구역이 나란히 배열된 정도로 자화 상태를 비교한다","자기 구역과 자화",3],[0,"전하가 이동하는 정도와 조건으로 물질의 종류를 구별한다","도체와 반도체 구분",1],[0,"지구에서 보이는 달 표면의 주기적 변화에 해당하는 현상을 찾는다","달의 칭동",1],[2,"위치와 시간 그래프의 같은 시간 구간에서 위치 변화량을 비교한다","위치 시간 그래프의 기울기",3],[3,"아래 막대에 걸린 하중을 구해 위 막대의 돌림힘 평형에 적용한다","막대의 돌림힘 평형",3],[0,"냄비의 쓰임에 따라 바닥과 손잡이에 적합한 열적 성질을 구별한다","냄비 바닥의 열전도",2],[1,"광원에서 물체와 막까지의 거리 비로 그림자의 배율을 비교한다","그림자 크기와 거리",3],[1,"코일을 감은 횟수와 전류가 자기장 세기에 미치는 영향을 비교한다","전자석을 더 강하게 만드는 방법",3],[0,"생활 속에서 빛의 반사와 굴절을 이용한 사례를 구별한다","굴절과 반사 구별",2],[1,"거울에 수직인 선을 기준으로 반사 법칙을 적용해 경로를 찾는다","거울의 반사 법칙",3],[0,"소리의 전달 조건과 음색을 결정하는 요인을 구분한다","소리의 전달과 음색",2],[3,"진자의 위치에 따른 에너지 변화와 구심력을 연결해 알짜힘을 비교한다","진자의 속력과 알짜힘",4],[3,"물기둥의 높이 차이와 압력 평형으로 병 속 공기의 압력을 비교한다","밀폐 물병의 압력 평형",4],[3,"빛의 입사 방향과 유리판 유무를 함께 고려해 온도를 비교한다","빛이 닿는 각도와 복사 에너지",4],[1,"도미노의 무게중심 높이로 중력 위치 에너지를 비교한다","도미노의 위치 에너지",1],[1,"제한 속력과 구간 길이로 통과 시간을 구해 도착 시각을 정한다","거리와 속력으로 걸린 시간 구하기",3],[0,"불꽃 주위와 물속에서 열이 전달되는 방식을 구별한다","열복사와 대류",3],[0,"손과 얼음의 접촉과 털의 보온 효과를 열전달 방식으로 구별한다","북극곰과 열전달",3],[3,"여러 자석이 서로 당기고 미는 관계를 차례로 연결해 자극을 찾는다","자석 극의 판별",4],[1,"한 가지가 끊긴 뒤 남은 전구에 병렬 회로의 전압 관계를 적용한다","전구 하나를 빼면 어떻게 될까?",2],[0,"냉장고 문에 자석이 붙는 현상을 재료의 자기적 성질과 연결한다","철을 끌어당기는 자석",1],[3,"고리에 작용하는 자기력과 전류가 끊기는 시점을 함께 따진다","전류가 흐르는 고리의 회전",4],[3,"풍선의 대전에서 시작해 금속 내부와 지지대의 전하 이동을 추적한다","정전기 유도와 도체",4]]};
+ const names=['개념 이해','법칙 적용','자료 해석','복합 추론'];
+ const advice=['용어의 뜻을 한 문장으로 적고, 보기마다 그 뜻을 만족하는지 확인하세요.','주어진 값과 단위를 먼저 적고, 구할 값이 들어 있는 식을 세우세요.','표의 항목이나 그래프의 축을 읽고, 변한 조건과 일정한 조건을 구분하세요.','마지막에 구할 값을 적고, 그 값을 구하는 데 필요한 조건을 거꾸로 짚어 가세요.'];
+ const states={right:'정답',wrong:'오답',unknown:'미선택',blank:'빈칸',excluded:'채점 제외',ungraded:'미채점'};
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const pct=(a,b)=>b?Math.round(100*a/b):null;
+ const compare=(a,b)=>(b.wrong.length*bigger(a))-(a.wrong.length*bigger(b))||b.wrong.length-a.wrong.length||a.id-b.id;
+ function bigger(g){return g.right+g.wrong.length}
+ function analyse(d){
+  const map=bank[d.paper21];if(!map)return null;
+  const items=d.items.map((x,i)=>({...x,id:map[i][0],basis:map[i][1],type:map[i][2]||x.type,rank:map[i][3]}));
+  const groups=names.map((name,id)=>{
+   const all=items.filter(x=>x.id===id&&x.status!=='excluded');
+   const marked=all.filter(x=>x.status!=='ungraded');
+   const list=s=>marked.filter(x=>x.status===s).sort((a,b)=>a.rank-b.rank||a.n-b.n);
+   const right=list('right').length,wrong=list('wrong'),unknown=list('unknown'),blank=list('blank');
+   return {name,id,all,marked,n:marked.length,right,wrong,unknown,blank,lost:[...wrong,...unknown,...blank],pct:pct(right,marked.length)}
+  });
+  const confirmed=groups.filter(g=>bigger(g)>=3&&g.wrong.length>=2).sort(compare);
+  const review=groups.filter(g=>g.lost.length).sort((a,b)=>b.wrong.length-a.wrong.length||b.unknown.length-a.unknown.length||b.blank.length-a.blank.length||a.pct-b.pct||a.id-b.id);
+  const weak=confirmed[0],lead=weak||review[0];let first=lead?.lost[0];
+  const pending=items.filter(x=>x.status==='ungraded').length,excluded=items.filter(x=>x.status==='excluded').length;
+  const unknown=items.some(x=>x.status==='unknown'),blank=items.filter(x=>x.status==='blank').length;
+  let title='모두 정답',reason='이번 회차의 채점 대상 문항을 모두 맞혔습니다.';
+  if(weak){
+   title='집중 복습 · '+weak.name;
+   reason='답을 고른 '+bigger(weak)+'문항 중 '+weak.wrong.length+'문항을 틀렸습니다.';
+  }else if(lead){
+   if(lead.wrong.length){
+    title='다시 확인 · '+lead.name;
+    reason='답을 고른 '+bigger(lead)+'문항 중 '+lead.wrong.length+'문항을 틀렸습니다. 반복되는 약점인지는 다른 회차에서 확인하세요.';
+   }else if(lead.unknown.length){
+    title='우선 복습 · '+lead.name;
+    reason='맞힌 번호로 표시하지 않은 문항이 '+lead.unknown.length+'개입니다.';
+   }else{
+    title='빈칸 먼저 · '+lead.name;
+    reason='답을 고르지 않은 '+lead.blank.length+'문항을 먼저 풀어야 이해도를 확인할 수 있습니다.';
+   }
+  }else if(pending){
+   title='채점한 문항 모두 정답';reason='나머지 '+pending+'문항까지 채점하면 회차 전체를 확인할 수 있습니다.'
+  }
+  if(lead?.wrong.length){
+   const clustered=lead.wrong.reduce((m,q)=>m.set(q.area,(m.get(q.area)||[]).concat(q.n)),new Map());
+   const [area,ns]=[...clustered].sort((a,b)=>b[1].length-a[1].length)[0];
+   if(ns.length>=2){
+    first=lead.wrong.find(q=>q.area===area);
+    reason+=ns.length===lead.wrong.length?' 오답은 모두 ‘'+area+'’ 영역입니다.':' 그중 '+ns.length+'문항이 ‘'+area+'’ 영역입니다.';
+   }
+  }
+  return {groups,items,title,reason,lead,first,weak,confirmed,pending,excluded,blank,unknown};
+ }
+ function draw(el,d,explain,practice){
+  const info=analyse(d);if(!info)return;
+  const {groups,title,reason,lead,first,confirmed,pending,excluded,unknown,items}=info;
+  const notes=[];
+  if(unknown)notes.push('미선택은 오답과 빈칸을 구분할 수 없습니다.');
+  if(excluded)notes.push('채점 제외 '+excluded+'문항은 집계에서 뺐습니다.');
+  if(pending)notes.push('미채점 '+pending+'문항은 정답률에 포함하지 않았습니다.');
+  const groupsByArea=Array.from(new Set(items.filter(q=>q.status!=='excluded').map(q=>q.area)));
+  function matrixRow(area){
+   const cols=groups.map(g=>g.all.filter(q=>!area||q.area===area));
+   const th=area?esc(area):'합계';
+   function cell(col){
+    if(!col.length)return '<td>–</td>';
+    const n=col.filter(q=>q.status!=='ungraded').length,correct=col.filter(q=>q.status==='right').length;
+    const score=n?correct+'/'+n:'–';
+    return '<td><span class="p21volume">'+col.length+'</span><span class="p21ratio">'+score+'</span></td>'
+   }
+   return '<tr><th scope="row">'+th+'</th>'+cols.map(cell).join('')+cell(cols.flat())+'</tr>'
+  }
+  function action(g){
+   const note=info.weak===g?'집중 복습':!g.all.length?'미출제':!g.n?'미채점':g.right===g.n?(g.n===g.all.length?'모두 정답':'채점분 정답'):g.wrong.length?'오답 '+g.wrong.length:g.unknown.length?'미선택 '+g.unknown.length:'빈칸 '+g.blank.length;
+   const visual='<span class="p21name">'+g.name+'</span><span class="p21bar" aria-hidden="true"><i style="width:'+(g.pct||0)+'%"></i></span><span class="p21counts">'+(g.n?g.right+' / '+g.n:'–')+'</span><b>'+(g.n?g.pct+'%':'–')+'</b><span class="p21tag">'+note+'</span>';
+   if(!g.n)return '<div class="p21line dim21">'+visual+'</div>';
+   const list=[...g.lost,...g.marked.filter(x=>x.status==='right')];
+   const breakdown=['정답 '+g.right];if(g.wrong.length)breakdown.push('오답 '+g.wrong.length);if(g.blank.length)breakdown.push('빈칸 '+g.blank.length);if(g.unknown.length)breakdown.push('미선택 '+g.unknown.length);
+   const why=g.lost.length&&g!==lead?'<p class="p21tip">'+advice[g.id]+'</p>':'';
+   const rows=list.map(q=>'<button type="button" class="p21q" data-n21="'+q.n+'"><b>'+q.n+'번</b><span>'+esc(q.type)+'<small>'+esc(q.area)+' · '+esc(q.basis)+'</small></span><span class="p21state '+q.status+'">'+states[q.status]+' ›</span></button>').join('');
+   return '<details class="p21group'+(info.weak===g?' target21':'')+'" data-group21="'+g.id+'"><summary class="p21line">'+visual+'</summary><div class="p21body"><div class="p21tools"><b>'+breakdown.join(' · ')+'</b>'+(g.lost.length?'<button type="button" data-practice21="'+g.id+'">복습 유사문제</button>':'')+'</div>'+why+rows+'</div></details>'
+  }
+  const start=first?'<button type="button" data-n21="'+first.n+'">'+first.n+'번 '+(d.paper21==='2024-1-H'&&first.n===4?'개념 예제':'해설')+' ›</button>':'';
+  el.classList.add('process21');
+  el.innerHTML='<div class="p21head"><h3>사고 과정별 진단</h3><span>정답 / 채점 문항</span></div>'+
+    '<div class="p21lead"><div><b>'+esc(title)+'</b><p>'+esc(reason)+'</p></div>'+start+'</div>'+
+    (lead?'<p class="p21coach">'+advice[lead.id]+'</p>':'')+
+    groups.map(action).join('')+
+    (notes.length?'<p class="p21note">'+notes.join(' ')+'</p>':'')+
+    '<details class="p21matrix"><summary>이원목적분류표 · '+esc(d.title)+'</summary>'+
+    '<label class="p21filter"><input type="checkbox" role="switch"> 내 정답 수 / 채점 문항 수</label><p class="p21caption">내용 영역과 사고 과정별 출제 문항 수입니다.'+(excluded?' 채점 제외 문항은 뺐습니다.':'')+'</p><table><thead><tr><th>내용 영역</th>'+names.map(x=>'<th>'+x.replace(' ','<br>')+'</th>').join('')+'<th>계</th></tr></thead><tbody>'+groupsByArea.map(matrixRow).join('')+'</tbody><tfoot>'+matrixRow('')+'</tfoot></table>'+
+    '<p>정답률에는 빈칸과 미선택을 포함합니다. 답을 3개 이상 고르고 그중 2개 이상 틀린 과정에서, 응답한 문항의 오답률이 가장 높은 한 가지를 집중 복습으로 표시합니다.</p></details>';
+  el.querySelector('.p21filter input').onchange=e=>{
+   const show=e.target.checked;
+   el.classList.toggle('ratios21',show);
+   el.querySelector('.p21caption').textContent=show?'각 칸은 맞힌 문항 수와 채점한 문항 수입니다. ‘–’는 채점한 문항이 없는 칸입니다.':'내용 영역과 사고 과정별 출제 문항 수입니다.'+(excluded?' 채점 제외 문항은 뺐습니다.':'')
+  };
+  el.onclick=e=>{
+   const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.n21)explain(+b.dataset.n21);
+   if(b.dataset.practice21!=null)practice(groups[+b.dataset.practice21].lost.map(q=>q.n))
+  }
+ }
+ function print(x,d,pen,accent,ink,muted,warn,rule,tint){
+  const {text:T,rect:R,line:L}=pen;
+  const {groups,title,first,lead}=analyse(d);
+  R(35,x,724,88,'#F5F8FB',7);
+  T(46,x+19,'사고 과정별 진단',14,ink,true,127);
+  T(181,x+19,title,14,lead?warn:accent,true,195);
+  if(first)T(385,x+19,first.n+'번부터 복습 · '+first.type,12,ink,true,360);
+  groups.forEach((g,i)=>{
+   const left=46+178*i,col=g===lead?warn:accent;
+   T(left,x+40,g.name,12.6,ink,true,73);
+   T(left+159,x+40,g.n?g.right+' / '+g.n+'  '+g.pct+'%':g.all.length?'미채점':'미출제',12,col,true,82,'right');
+   R(left,x+48,159,7,'#DDE6EF',3);if(g.pct)R(left,x+48,159*g.pct/100,7,col,3)
+  });
+  T(46,x+75,lead?advice[lead.id]:'다음 회차에서도 같은 사고 과정을 확인하세요.',12.2,ink,false,535);
+  T(746,x+75,'정답 / 채점 문항',11.7,muted,false,135,'right')
+ }
+ const style=document.createElement('style');style.textContent="\n.process21{--key21:#2159ae;--soft21:#f1f6fe;--ink21:#152e49;--muted21:#486078;--warn21:#a53e14;--edge21:#dfe7ee;box-sizing:border-box;min-width:0;color:var(--ink21);background:white;border:1px solid var(--edge21);padding:20px 22px;border-radius:16px;margin:14px 0;word-break:keep-all;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;letter-spacing:-.025em}\n#diag16 .process21{--key21:#9c305e;--soft21:#fff4f8;margin:0}\n.process21 *{box-sizing:border-box}\n.process21 .p21head,.process21 .p21lead,.process21 .p21tools{display:flex;align-items:center;justify-content:space-between;gap:9px}\n.process21 .p21head h3{font-size:19px;color:var(--ink21);margin:0}\n.process21 .p21head>span{color:var(--muted21);font-size:13px;white-space:nowrap}\n.process21 .p21lead{border-radius:10px;background:var(--soft21);margin:14px 0 4px;padding:14px}\n.process21 .p21lead b{color:var(--key21);font-size:17px}\n:is(#diag16,.analysis6) .process21 p{line-height:1.55;color:var(--muted21);font-size:14px;margin:4px 0 0}\n:is(#diag16,.analysis6) .process21 .p21coach{margin:10px 0;color:var(--ink21)}\n:is(#diag16,.analysis6) .process21 .p21note,.process21 .p21matrix p{font-size:13px;margin:10px 0}\n:is(#diag16,.analysis6) .process21 button{box-shadow:none;background:white;color:var(--key21);border:1px solid var(--edge21);min-height:42px;height:auto;min-width:0;white-space:nowrap;letter-spacing:inherit;padding:6px 12px;line-height:1.45;font:inherit;font-size:14px;font-weight:700;border-radius:8px}\n:is(#diag16,.analysis6) .process21 .p21lead button{background:var(--key21);color:white;border:none}\n.process21 details.p21group,.process21 details.p21matrix{margin:0;border:0;border-radius:0;background:none;border-top:1px solid var(--edge21);padding:0}\n.process21 .p21line{display:grid;grid-template-columns:82px minmax(20px,1fr) 62px 49px 75px 12px;align-items:center;text-align:right;gap:12px;font-size:14px;font-weight:500;min-height:52px;list-style:none;color:var(--ink21);padding:6px 1px;margin:0}\n.process21 summary{cursor:pointer}\n.process21 summary::-webkit-details-marker{display:none}\n.process21 .p21line::after{content:'';display:block;width:7px;height:7px;transform:rotate(45deg);border-right:2px solid var(--muted21);border-bottom:2px solid var(--muted21);margin-top:-4px}\n.process21 [open]>.p21line::after{transform:rotate(225deg);margin-top:4px}\n.process21 .dim21::after{visibility:hidden}\n.process21 .p21name{font-weight:700;text-align:left}\n.process21 .p21bar{background:#e8eef3;height:9px;overflow:hidden;border-radius:8px}\n.process21 .p21bar i{background:var(--key21);display:block;border-radius:8px;height:100%}\n.process21 .p21line b{color:var(--key21);font-size:15px}\n.process21 .p21tag{color:var(--muted21);font-size:13px;font-weight:600;text-align:center}\n.process21 .target21 .p21tag{color:var(--warn21);background:#fff1e6;padding:3px 0;border-radius:6px}\n.process21 .target21 .p21bar i{background:#ce6129}\n.process21 .p21body{padding:10px 12px 6px;background:#f6f9fc;border-radius:9px;margin-bottom:12px}\n.process21 .p21tools{font-size:14px;flex-wrap:wrap}\n.process21 .p21tools button{flex-shrink:0}\n:is(#diag16,.analysis6) .process21 .p21q{display:grid;grid-template-columns:36px 1fr auto;text-align:left;white-space:normal;color:var(--ink21);width:100%;background:white;align-items:center;gap:8px;margin:6px 0;padding:11px}\n.process21 .p21q small{display:block;font-size:13px;font-weight:400;margin-top:3px;color:var(--muted21);word-break:normal}\n.process21 .p21state{font-size:13px;color:var(--muted21)}\n.process21 .p21state.wrong{color:var(--warn21)}\n.process21 .p21state.right{color:#006750}\n.process21 .p21matrix summary{font-weight:700;font-size:15px;display:list-item;padding:13px 0 0;color:var(--key21);list-style:disclosure-closed inside}\n.process21 .p21matrix[open] summary{list-style-type:disclosure-open}\n:is(#diag16,.analysis6) .process21 .p21matrix table{table-layout:fixed;width:100%;min-width:0;margin:10px 0;border-collapse:collapse}\n:is(#diag16,.analysis6) .process21 .p21matrix :is(td,th){color:var(--ink21);text-align:center;vertical-align:middle;border:0;border-bottom:1px solid var(--edge21);font-size:14px;background:white;white-space:normal;padding:7px 2px;line-height:1.4;word-break:keep-all}\n:is(#diag16,.analysis6) .process21 .p21matrix th:first-child{width:35%;text-align:left;padding-left:6px}\n:is(#diag16,.analysis6) .process21 .p21matrix :is(thead,tfoot) :is(td,th){font-weight:bold;background:var(--soft21);color:var(--key21)}\n.process21 :is(button,summary):focus-visible{outline:3px solid var(--key21);outline-offset:2px}\n@media(hover:hover){.process21 summary.p21line:hover{background:var(--soft21)}.process21 .p21q:hover{outline:1px solid var(--key21)}}\n@media(max-width:750px){\n.process21{padding:14px 12px;border-radius:13px}\n.process21 .p21lead{flex-wrap:wrap;padding:12px}\n.process21 .p21head h3,#diag16 .process21 .p21head h3{font-size:17px}\n.process21 .p21head>span{font-size:12px}\n.process21 summary.p21line,.process21 .dim21{grid-template-columns:1fr 45px 41px 59px 10px;grid-template-rows:auto 6px;gap:7px 5px;font-size:13px;min-height:60px;padding:10px 0}\n.process21 .p21line b{font-size:14px}\n.process21 .p21line::after{grid-column:5;grid-row:1}\n.process21 .p21bar{grid-column:1/-1;grid-row:2;height:6px}\n.process21 .p21tag{font-size:12px}\n.process21 .p21body{padding:8px}\n:is(#diag16,.analysis6) .process21 .p21q{padding:8px;gap:5px;grid-template-columns:32px 1fr auto;font-size:13px}\n:is(#diag16,.analysis6) .process21 .p21matrix :is(td,th){font-size:12px}\n}\n\n\n.process21 .p21filter{display:flex;align-items:center;min-height:44px;gap:8px;font-weight:600;font-size:14px;margin:6px 0 0;cursor:pointer}\n.process21 .p21filter input{accent-color:var(--key21);width:19px;height:19px;min-height:0;padding:0;margin:0}\n.process21 .p21ratio,.process21.ratios21 .p21volume{display:none}\n.process21.ratios21 .p21ratio{display:inline;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.05em}\n@media(max-width:420px){.process21 .p21matrix .p21ratio{font-size:11px}}\n";document.head.appendChild(style);
+ return {analyse,draw,print}
+})();
+
 const study20=(()=>{
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const color=sub=>sub==='화학'?'#a92359':'#1c53bf';
